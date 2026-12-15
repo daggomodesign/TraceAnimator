@@ -12,7 +12,7 @@ Em um ambiente com Python 3, execute `python3 build_offline.py`. O resultado é 
 
 ## Estrutura
 
-- `src/editor.js`: editor, animação e projetos.
+- `src/editor-*.js`: núcleo do editor, animação e projetos (carregados em ordem).
 - `src/mouse-touch.js`: ponteiro virtual e botões.
 - `src/palco.js`: movimentação da visualização.
 - `styles/`: estilos correspondentes.
