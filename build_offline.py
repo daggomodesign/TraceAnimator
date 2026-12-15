@@ -1,21 +1,39 @@
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parent
 html = (ROOT / "index.html").read_text(encoding="utf-8")
-for name in ("editor", "mouse-touch", "palco"):
+
+styles = ("editor", "mouse-touch", "palco", "portrait")
+scripts = tuple(f"editor-{number:02d}" for number in range(1, 7)) + (
+    "mouse-touch",
+    "palco",
+    "layout",
+)
+
+
+def replace_once(document, tag, replacement, label):
+    count = document.count(tag)
+    if count != 1:
+        raise ValueError(f"Esperava uma referência para {label}; encontrei {count}.")
+    return document.replace(tag, replacement, 1)
+
+
+for name in styles:
     tag = f'<link rel="stylesheet" href="styles/{name}.css">'
-    if html.count(tag) != 1:
-        raise ValueError(f"Estilo não encontrado: {name}")
     css = (ROOT / "styles" / f"{name}.css").read_text(encoding="utf-8")
-    html = html.replace(tag, "<style>\n" + css + "</style>", 1)
-for name in [*(f"editor-{i:02}" for i in range(1, 7)), "mouse-touch", "palco"]:
+    html = replace_once(html, tag, "<style>\n" + css + "\n</style>", f"styles/{name}.css")
+
+for name in scripts:
     tag = f'<script defer src="src/{name}.js"></script>'
-    if html.count(tag) != 1:
-        raise ValueError(f"Script não encontrado: {name}")
     js = (ROOT / "src" / f"{name}.js").read_text(encoding="utf-8")
     if "</script" in js.lower():
         raise ValueError(f"Script contém fechamento HTML: {name}")
-    html = html.replace(tag, "<script>\n" + js + "</script>", 1)
+    html = replace_once(html, tag, "<script>\n" + js + "\n</script>", f"src/{name}.js")
+
+if re.search(r"(?:src|href)=[\"'](?:src|styles)/", html):
+    raise ValueError("O HTML gerado ainda referencia arquivos locais externos.")
+
 out = ROOT / "dist" / "TraceAnimator.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
