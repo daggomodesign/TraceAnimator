@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import json
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('chromium-browser'),args=['--no-sandbox']);page=b.new_page(accept_downloads=True,viewport={'width':390,'height':844}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(Path(os.environ.get('TRACEANIMATOR_FILE', str(Path(__file__).resolve().parents[1] / 'index.html'))).resolve().as_uri());page.locator('#sol').click()
+ page.goto(Path(os.environ.get('TRACEANIMATOR_FILE', str(Path(__file__).resolve().parents[1] / 'index.html'))).resolve().as_uri());page.locator('#file').set_input_files(str(Path(__file__).parent/'fixture.svg'));page.locator('#sol').click()
  page.locator('#time').evaluate("e=>{e.value=2;e.dispatchEvent(new Event('input',{bubbles:true}))}")
  page.locator('[data-prop=x]').fill('120');page.locator('[data-prop=rotation]').fill('45');page.locator('#add').click()
  with page.expect_download() as got: page.locator('#save-project').click()
