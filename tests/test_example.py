@@ -26,7 +26,7 @@ with sync_playwright() as p:
  with page.expect_download() as d:page.locator('#export').click()
  output=root/'dist/personagem-animado.svg';d.value.save_as(str(output));export=ET.parse(output).getroot();assert len([x for x in export.iter() if x.tag.endswith('animateTransform')])==48
  exported={x.attrib['id']:(x.attrib['d'],x.attrib.get('fill')) for x in export.iter() if x.tag.endswith('path')};assert exported==original
- page.reload();page.locator('#project-file').set_input_files(str(project));assert 'Projeto aberto' in page.locator('#status').inner_text();assert page.evaluate('tracks.size')==16
+ page.reload();page.locator('#project-file').set_input_files(str(project));page.wait_for_function("document.querySelector('#status').textContent.includes('Projeto aberto')");assert page.evaluate('tracks.size')==16
  page.locator('#time').evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}))}")
  assert page.locator('#stage svg [id="14"]').evaluate('(e)=>e.parentElement.parentElement.parentElement.parentElement.parentElement.getAttribute("transform")')=='translate(0 -9)'
  page.locator('#stage').screenshot(path=str(root/'dist/preview-personagem.png'))
