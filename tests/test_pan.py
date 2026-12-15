@@ -7,7 +7,7 @@ with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('chromium-browser'),args=['--no-sandbox'])
  context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,accept_downloads=True)
  page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(Path(os.environ.get('TRACEANIMATOR_FILE', str(Path(__file__).resolve().parents[1] / 'index.html'))).resolve().as_uri());page.locator('#ta-mouse-toggle').click()
+ page.goto(Path(os.environ.get('TRACEANIMATOR_FILE', str(Path(__file__).resolve().parents[1] / 'index.html'))).resolve().as_uri());page.locator('#file').set_input_files(str(Path(__file__).parent/'fixture.svg'));page.locator('#ta-mouse-toggle').click()
  c=context.new_cdp_session(page)
  def p(x,y,id=1):return {'x':x,'y':y,'id':id,'radiusX':2,'radiusY':2,'force':1}
  def t(kind,pts):c.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':pts})
