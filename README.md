@@ -6,6 +6,10 @@ Protótipo de editor de animação vetorial que abre SVGs, permite criar quadros
 
 Baixe a pasta preservando a estrutura e abra `index.html` em um navegador compatível. A execução não precisa de servidor nem de pacotes; alguns navegadores podem restringir arquivos locais.
 
+## Exemplo animado
+
+O exemplo inicial usa o personagem original enviado por Arlindo, com formas individuais e quadros editáveis. Toque em **Reproduzir** para ver a dança de quatro segundos. Selecione uma forma para ver e alterar seus quadros; **Salvar projeto** preserva as trilhas, e **Exportar SVG animado** cria uma animação reproduzível em navegadores compatíveis. O desenho original está em `personagem-original.svg`.
+
 ## Mouse touch em tela inteira
 
 Em uma tela em pé, o editor é compacto para manter palco, linha do tempo e propriedades visíveis. Ative **Mouse touch** e deslize em qualquer área do editor para mover o ponteiro. Os botões flutuantes L, M e R fazem os cliques; use a faixa superior do painel para mudá-lo de lugar. As setas ao lado dos quadros percorrem a lista. Desligue o mouse touch para voltar ao toque normal.
