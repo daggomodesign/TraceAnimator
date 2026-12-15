@@ -1,4 +1,4 @@
-#ta-mouse-toggle{position:fixed;right:10px;top:8px;z-index:99998;padding:8px 10px;background:#59408c;border-color:#d2baff;color:white;font-weight:700}
+#ta-mouse-toggle{position:relative;z-index:99998;padding:6px 8px;background:#59408c;border-color:#d2baff;color:white;font-size:11px;font-weight:700;white-space:nowrap}
 .ta-float{position:fixed;z-index:99997;background:rgba(31,30,48,.94);border:1px solid #b494ff;border-radius:12px;color:white;box-shadow:0 4px 18px #0007;touch-action:none;user-select:none;-webkit-user-select:none}
 .ta-hidden{display:none!important}.ta-grip{font-size:11px;color:#eee1ff;line-height:22px;text-align:center;cursor:move;touch-action:none;background:#574577;border-radius:10px 10px 0 0}
 #ta-pad{width:150px;height:116px;right:12px;bottom:12px;overflow:hidden}
@@ -6,4 +6,4 @@
 #ta-buttons{width:174px;left:12px;bottom:20px;overflow:hidden}.ta-key-row{display:flex}.ta-key{flex:1;min-width:0}.ta-key+.ta-key{border-left:1px solid #655b77}
 .ta-key .ta-press{width:100%;height:42px;display:grid;place-items:center;font-size:18px;font-weight:800;touch-action:none}.ta-key.held .ta-press{background:#b494ff;color:#17111f}
 #ta-cursor{position:fixed;z-index:99999;left:0;top:0;width:23px;height:30px;pointer-events:none;filter:drop-shadow(1px 2px 2px #0009);transform:translate(-2px,-2px)}
-@media(max-width:450px){header{padding-top:52px}}
+
