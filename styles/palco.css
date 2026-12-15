@@ -1,0 +1,2 @@
+#stage>svg{translate:var(--ta-pan-x,0px) var(--ta-pan-y,0px)}
+#stage.ta-panning,#stage.ta-panning *{cursor:grabbing!important}
