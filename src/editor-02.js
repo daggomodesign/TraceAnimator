@@ -1,0 +1,30 @@
+const choose = function choose(e){let el=e.target.closest('path,rect,circle,ellipse,line,polyline,polygon,text,use');if(!el||!svg.contains(el)||el.closest('defs,clipPath,mask,pattern,marker'))return;let track=[...tracks.values()].find(t=>t.element===el);if(!track){let box;try{box=el.getBBox()}catch(err){msg('Não foi possível selecionar esta forma.');return}let pt=svg.createSVGPoint();pt.x=box.x+box.width/2;pt.y=box.y+box.height/2;let m=el.transform&&el.transform.baseVal.consolidate();if(m)pt=pt.matrixTransform(m.matrix);const outer=make('g',{'data-trace-wrapper':'1'}),rot=make('g'),offset=make('g',{transform:`translate(${pt.x} ${pt.y})`}),scale=make('g'),back=make('g',{transform:`translate(${-pt.x} ${-pt.y})`});el.parentNode.insertBefore(outer,el);outer.append(rot);rot.append(offset);offset.append(scale);scale.append(back);back.append(el);track={element:el,outer,rot,scale,cx:pt.x,cy:pt.y,frames:[{t:0,...defaults}]};tracks.set(el,track)}if(selected)selected.element.classList.remove('selected');selected=track;el.classList.add('selected');$('#selection').textContent='Selecionado: '+(el.getAttribute('id')||el.localName);syncFields();renderKeys();msg('Forma selecionada. Ajuste os valores e adicione um quadro.');e.stopPropagation()};
+let dragState=null;
+stage.addEventListener('mousedown',e=>{
+ if(e.button!==0||!svg)return;
+ const el=e.target.closest('path,rect,circle,ellipse,line,polyline,polygon,text,use');
+ if(!el||!svg.contains(el)||el.closest('defs,clipPath,mask,pattern,marker'))return;
+ choose(e);if(!selected||selected.element!==el)return;
+ const track=selected,parent=track.outer.parentNode,ctm=parent.getScreenCTM();if(!ctm)return;
+ let inverse;try{inverse=ctm.inverse()}catch(_){return}
+ const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+ const t=Math.round(Number(time.value)*10)/10;
+ dragState={track,inverse,start:p.matrixTransform(inverse),clientX:e.clientX,clientY:e.clientY,initial:at(track,t),t,moved:false};
+ stop();e.preventDefault();
+});
+document.addEventListener('mousemove',e=>{
+ if(!dragState)return;
+ if(!(e.buttons&1))return;
+ const d=dragState,p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+ if(!d.moved&&Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)<3)return;
+ d.moved=true;const pos=p.matrixTransform(d.inverse),v={...d.initial,x:d.initial.x+pos.x-d.start.x,y:d.initial.y+pos.y-d.start.y};
+ d.value=v;apply(d.track,v);fields.forEach(f=>f.value=Number(v[f.dataset.prop].toFixed(2)));
+});
+document.addEventListener('mouseup',e=>{
+ if(!dragState||e.button!==0)return;
+ const d=dragState;dragState=null;if(!d.moved)return;
+ const frame={...d.value,t:d.t},i=d.track.frames.findIndex(f=>Math.abs(f.t-d.t)<.001);
+ if(i>=0)d.track.frames[i]=frame;else d.track.frames.push(frame);
+ d.track.frames.sort((a,b)=>a.t-b.t);refresh();msg('Posição salva no quadro de '+d.t.toFixed(1).replace('.',',')+' s.');
+});
+const at = function at(track,t){const f=track.frames;if(t<=f[0].t)return {...f[0]};if(t>=f[f.length-1].t)return {...f[f.length-1]};let i=1;while(f[i].t<t)i++;let a=f[i-1],b=f[i],p=(t-a.t)/(b.t-a.t),v={};props.forEach(k=>v[k]=a[k]+(b[k]-a[k])*p);return v};
