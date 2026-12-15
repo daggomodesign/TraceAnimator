@@ -23,7 +23,7 @@ with sync_playwright() as p:
  proj=root/'dist/test-objects.traceanimator';d.value.save_as(str(proj));data=json.loads(proj.read_text());assert len(data['tracks'])==16 and 'Cabeça' in data['svg']
  with page.expect_download() as d:page.click('#export')
  f=root/'dist/test-objects.svg';d.value.save_as(str(f));e=ET.parse(f).getroot();assert sum(x.tag.endswith('animateTransform') for x in e.iter())==48
- page.reload();page.locator('#project-file').set_input_files(str(proj));assert 'Projeto aberto' in page.locator('#status').inner_text();page.click('#objects-open');assert page.get_by_role('button',name='Cabeça',exact=True).count()==1
+ page.reload();page.locator('#project-file').set_input_files(str(proj));page.wait_for_function("document.querySelector('#status').textContent.includes('Projeto aberto')");page.click('#objects-open');assert page.get_by_role('button',name='Cabeça',exact=True).count()==1
  page.get_by_role('button',name='Cabeça',exact=True).click();page.click('#object-ungroup');assert 'desfeito' in page.locator('#objects-feedback').inner_text();assert page.evaluate('tracks.size')==16
  page.get_by_role('button',name='6',exact=True).click();assert page.locator('#keys .key').count()==9
  rect=page.locator('#objects-panel').bounding_box();assert rect['y']>=0 and rect['x']>=0 and rect['y']+rect['height']<=640 and rect['x']+rect['width']<=360
