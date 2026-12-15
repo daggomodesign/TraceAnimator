@@ -30,8 +30,8 @@ function render(){
 }
 function select(node){
  active=node;name.value=displayName(node);
- if(allowed.has(node.localName)){choose({target:node,stopPropagation(){}})}else{if(selected)selected.element.classList.remove('selected');selected=null;$('#selection').textContent='Selecionado: '+displayName(node)+' (grupo ou objeto)';renderKeys()}
- feedback(objectModel.isGroup(node)?'Grupo selecionado. Para animar, selecione uma forma dentro dele.':'Objeto selecionado. Marque + para agrupar vários.');render();
+ if(trackable.has(node.localName)){choose({target:node,stopPropagation(){}})}else{if(selected)selected.element.classList.remove('selected');selected=null;$('#selection').textContent='Selecionado: '+displayName(node)+' (objeto não animável)';renderKeys()}
+ feedback(objectModel.isGroup(node)?'Grupo selecionado. Feche o painel para animar o conjunto.':'Objeto selecionado. Marque + para agrupar vários.');render();
 }
 function run(result,success){if(result.error){feedback(result.error);return}stop();active=result.node;marked.clear();if(active)name.value=displayName(active);else name.value='';render();feedback(success)}
 $('#objects-open').onclick=()=>{panel.hidden=false;document.body.classList.add('objects-open');render();feedback('Toque no nome ou no + para ver a parte destacada.');cancelAnimationFrame(previewFrame);previewFrame=requestAnimationFrame(preview)};
