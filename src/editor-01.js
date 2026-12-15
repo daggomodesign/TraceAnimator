@@ -1,7 +1,7 @@
 'use strict';
 const NS='http://www.w3.org/2000/svg', $=s=>document.querySelector(s), stage=$('#stage'),status=$('#status'), time=$('#time'), duration=$('#duration'), keysBox=$('#keys');
 let svg=null,selected=null,tracks=new Map(), playing=false, raf=0, started=0,startTime=0;
-const defaults={x:0,y:0,rotation:0,scale:100,opacity:100},props=Object.keys(defaults), fields=[...document.querySelectorAll('[data-prop]')],allowed=new Set(['path','rect','circle','ellipse','line','polyline','polygon','text','use']);
+const defaults={x:0,y:0,rotation:0,scale:100,opacity:100},props=Object.keys(defaults), fields=[...document.querySelectorAll('[data-prop]')],allowed=new Set(['path','rect','circle','ellipse','line','polyline','polygon','text','use']),trackable=new Set([...allowed,'g']);
 const msg = function msg(s){status.textContent=s};
 const make = function make(tag,attrs={}){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
 const clean = function clean(doc){doc.querySelectorAll('script,foreignObject,iframe,object,embed,animate,animateTransform,animateMotion,set').forEach(x=>x.remove());for(const el of [doc.documentElement,...doc.querySelectorAll('*')]){for(const a of [...el.attributes]){const n=a.name.toLowerCase(),v=a.value.trim();if(n.startsWith('on')||n==='xml:base'||((n==='href'||n.endsWith(':href'))&&v&&!v.startsWith('#'))||(/url\s*\(/i.test(v)&&/url\s*\(\s*['"]?(?!#)/i.test(v)))el.removeAttribute(a.name)}if(el.localName==='style'&&/(@import|url\s*\(\s*['"]?(?!#)|expression\s*\()/i.test(el.textContent))el.remove()}};
