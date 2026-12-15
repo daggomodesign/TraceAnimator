@@ -30,3 +30,17 @@ html.ta-mouse-active{touch-action:none;overscroll-behavior:none}
  #ta-buttons{left:auto;right:6px;top:43%;bottom:auto;width:150px}
  #ta-buttons .ta-press{height:38px}
 }
+
+/* Sliders compactos para não esconder o palco em telas estreitas. */
+@media (max-width:700px) and (orientation:portrait){
+ aside.panel .property-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:0}
+ aside.panel .property-control{padding:3px 5px;border-radius:6px}
+ aside.panel .property-control:last-child:nth-child(odd){grid-column:auto}
+ aside.panel .property-control>label{margin:0;font-size:10px;line-height:12px}
+ aside.panel .property-slider{height:24px;margin:0;touch-action:pan-y}
+ aside.panel .property-slider::-webkit-slider-thumb{width:22px;height:22px;margin-top:-6.5px}
+ aside.panel .property-readout{min-height:25px;gap:3px}
+ aside.panel .property-readout output{font-size:10px}
+ aside.panel .number-toggle{min-height:25px;padding:2px 5px;font-size:10px}
+ aside.panel .property-control input[type=number][data-prop]:not([hidden]){min-height:25px;height:25px;margin:2px 0;padding:3px}
+}
