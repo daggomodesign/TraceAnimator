@@ -16,7 +16,7 @@ with sync_playwright() as pw:
    cur=page.locator('#ta-cursor').bounding_box();dx=tx-cur['x'];dy=ty-cur['y']
    if abs(dx)<2 and abs(dy)<2:return
    dx=max(-30,min(30,dx/1.6));dy=max(-24,min(24,dy/1.6))
-   r=page.locator('#ta-surface').bounding_box();sx=r['x']+r['width']/2;sy=r['y']+r['height']/2
+   sx,sy=30,110
    fixed=[extra] if extra else []
    t('touchStart',fixed+[p(sx,sy,2)]);t('touchMove',fixed+[p(sx+dx,sy+dy,2)]);t('touchEnd',[p(sx+dx,sy+dy,2)] if fixed else [])
   raise AssertionError('Cursor failed to reach target')

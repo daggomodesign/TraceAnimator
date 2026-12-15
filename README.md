@@ -2,21 +2,28 @@
 
 Protótipo de editor de animação vetorial que abre SVGs, permite criar quadros-chave e exportar SVG animado. Inclui mouse touch e movimento do palco.
 
-## Abrir
+## Abrir a versão em arquivos separados
 
-Baixe os arquivos preservando as pastas e abra `index.html` em um navegador compatível. Não depende de servidor nem de pacotes para executar; alguns navegadores podem restringir arquivos locais.
+Baixe a pasta preservando a estrutura e abra `index.html` em um navegador compatível. A execução não precisa de servidor nem de pacotes; alguns navegadores podem restringir arquivos locais.
+
+## Mouse touch em tela inteira
+
+Em uma tela em pé, o editor é compacto para manter palco, linha do tempo e propriedades visíveis. Ative **Mouse touch** e deslize em qualquer área do editor para mover o ponteiro. Os botões flutuantes L, M e R fazem os cliques; use a faixa superior do painel para mudá-lo de lugar. As setas ao lado dos quadros percorrem a lista. Desligue o mouse touch para voltar ao toque normal.
 
 ## Gerar um único HTML offline
 
-Em um ambiente com Python 3, execute `python3 build_offline.py`. O resultado é `dist/TraceAnimator.html`. A geração usa somente a biblioteca padrão.
+Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
 
 ## Estrutura
 
-- `src/editor-*.js`: núcleo do editor, animação e projetos (carregados em ordem).
+- `index.html`: interface e ordem de carregamento.
+- `src/editor-01.js` a `src/editor-06.js`: lógica do editor, animação, quadros e projetos; carregados nessa ordem.
 - `src/mouse-touch.js`: ponteiro virtual e botões.
-- `src/palco.js`: movimentação da visualização.
-- `styles/`: estilos correspondentes.
-- `tests/`: testes opcionais com Python e Playwright, que exigem navegador compatível.
+- `src/palco.js`: movimentação e centralização da visualização.
+- `styles/`: estilos separados por componente.
+- `tests/`: testes opcionais com Python, Playwright e Chromium.
+
+Para rodar os testes, instale Playwright e disponibilize Chromium; depois execute `python3 tests/test_project.py` e `python3 tests/test_pan.py`.
 
 ## Limitações
 
