@@ -32,3 +32,8 @@ Para rodar os testes, instale Playwright e disponibilize Chromium; depois execut
 ## Limitações
 
 É um protótipo, ainda sem ferramenta caneta. Alguns SVGs complexos podem ser alterados na importação. Trabalhe com cópias dos desenhos e guarde também o arquivo de projeto `.traceanimator`; exportar SVG não substitui salvar o projeto.
+
+
+### Painel Objetos (v0.8)
+
+Abra **Objetos** para ver o desenho em ordem de trás para frente. Toque num nome para selecionar; marque o botão + em dois ou mais objetos vizinhos para agrupá-los. Selecione o grupo para desagrupar. O campo de nome altera somente o nome no painel, sem modificar o ID SVG. Use **Para trás/Para frente** para alterar a sobreposição e **Entrar/Sair** para mover objetos entre grupos. Para entrar, o objeto deve estar imediatamente depois do grupo; para sair, deve ser o último dentro dele, preservando a ordem de desenho. As trilhas permanecem nas formas; por enquanto a animação não é aplicada ao grupo inteiro. Por segurança, alterações estruturais são bloqueadas em SVGs com folhas de estilo ou em grupos com transformações, efeitos ou referências que possam mudar sua aparência. Salve um projeto para manter quadros e organização editáveis.
