@@ -1,10 +1,12 @@
-const choose = function choose(e){let el=e.target.closest('path,rect,circle,ellipse,line,polyline,polygon,text,use');if(!el||!svg.contains(el)||el.closest('defs,clipPath,mask,pattern,marker'))return;let track=[...tracks.values()].find(t=>t.element===el);if(!track){let box;try{box=el.getBBox()}catch(err){msg('Não foi possível selecionar esta forma.');return}let pt=svg.createSVGPoint();pt.x=box.x+box.width/2;pt.y=box.y+box.height/2;let m=el.transform&&el.transform.baseVal.consolidate();if(m)pt=pt.matrixTransform(m.matrix);const outer=make('g',{'data-trace-wrapper':'1'}),rot=make('g'),offset=make('g',{transform:`translate(${pt.x} ${pt.y})`}),scale=make('g'),back=make('g',{transform:`translate(${-pt.x} ${-pt.y})`});el.parentNode.insertBefore(outer,el);outer.append(rot);rot.append(offset);offset.append(scale);scale.append(back);back.append(el);track={element:el,outer,rot,scale,cx:pt.x,cy:pt.y,frames:[{t:0,...defaults}]};tracks.set(el,track)}if(selected)selected.element.classList.remove('selected');selected=track;el.classList.add('selected');$('#selection').textContent='Selecionado: '+(el.getAttribute('id')||el.localName);syncFields();renderKeys();msg('Forma selecionada. Ajuste os valores e adicione um quadro.');document.dispatchEvent(new Event('ta:selection'));e.stopPropagation()};
+let ignoreNextClick=false;
+const choose = function choose(e){if(e?.type==='click'&&ignoreNextClick){ignoreNextClick=false;e.stopPropagation();return}const target=e?.target;let el=target?.nodeType===1&&target.localName==='g'?target:target?.closest('path,rect,circle,ellipse,line,polyline,polygon,text,use');if(!el||!svg.contains(el)||el.getAttribute('data-trace-wrapper')==='1'||el.closest('defs,clipPath,mask,pattern,marker')||!trackable.has(el.localName))return;let track=[...tracks.values()].find(t=>t.element===el);if(!track){let box;const saved=[...tracks.values()].map(t=>({t,outerTransform:t.outer.getAttribute('transform'),opacity:t.outer.getAttribute('opacity'),rotation:t.rot.getAttribute('transform'),scale:t.scale.getAttribute('transform')}));try{tracks.forEach(t=>apply(t,at(t,0)));box=el.getBBox()}catch(err){msg('Não foi possível selecionar este objeto.');return}finally{for(const s of saved){const restore=(node,name,value)=>value===null?node.removeAttribute(name):node.setAttribute(name,value);restore(s.t.outer,'transform',s.outerTransform);restore(s.t.outer,'opacity',s.opacity);restore(s.t.rot,'transform',s.rotation);restore(s.t.scale,'transform',s.scale)}}let pt=svg.createSVGPoint();pt.x=box.x+box.width/2;pt.y=box.y+box.height/2;let m;try{m=el.transform?.baseVal?.consolidate()}catch(_){}if(m)pt=pt.matrixTransform(m.matrix);const outer=make('g',{'data-trace-wrapper':'1'}),rot=make('g'),offset=make('g',{transform:`translate(${pt.x} ${pt.y})`}),scale=make('g'),back=make('g',{transform:`translate(${-pt.x} ${-pt.y})`});el.parentNode.insertBefore(outer,el);outer.append(rot);rot.append(offset);offset.append(scale);scale.append(back);back.append(el);track={element:el,outer,rot,scale,cx:pt.x,cy:pt.y,frames:[{t:0,...defaults}]};tracks.set(el,track)}if(selected)selected.element.classList.remove('selected');selected=track;el.classList.add('selected');const name=el.getAttribute('data-ta-name')||el.getAttribute('id')||(el.localName==='g'?'grupo':el.localName);$('#selection').textContent='Selecionado: '+name;syncFields();renderKeys();msg((el.localName==='g'?'Grupo':'Forma')+' selecionado. Ajuste os valores e adicione um quadro.');document.dispatchEvent(new Event('ta:selection'));e.stopPropagation?.()};
 let dragState=null;
 stage.addEventListener('mousedown',e=>{
  if(e.button!==0||!svg)return;
- const el=e.target.closest('path,rect,circle,ellipse,line,polyline,polygon,text,use');
- if(!el||!svg.contains(el)||el.closest('defs,clipPath,mask,pattern,marker'))return;
- choose(e);if(!selected||selected.element!==el)return;
+ const target=e.target;let el=target?.nodeType===1&&target.localName==='g'?target:target?.closest('path,rect,circle,ellipse,line,polyline,polygon,text,use');
+ if(selected?.element?.localName==='g'&&selected.element.contains(target))el=selected.element;
+ if(!el||!trackable.has(el.localName)||!svg.contains(el)||el.getAttribute('data-trace-wrapper')==='1'||el.closest('defs,clipPath,mask,pattern,marker'))return;
+ choose({target:el,stopPropagation(){}});if(!selected||selected.element!==el)return;
  const track=selected,parent=track.outer.parentNode,ctm=parent.getScreenCTM();if(!ctm)return;
  let inverse;try{inverse=ctm.inverse()}catch(_){return}
  const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
@@ -22,7 +24,7 @@ document.addEventListener('mousemove',e=>{
 });
 document.addEventListener('mouseup',e=>{
  if(!dragState||e.button!==0)return;
- const d=dragState;dragState=null;if(!d.moved)return;
+ const d=dragState;dragState=null;if(!d.moved)return;ignoreNextClick=true;setTimeout(()=>{ignoreNextClick=false},250);
  const frame={...d.value,t:d.t},i=d.track.frames.findIndex(f=>Math.abs(f.t-d.t)<.001);
  if(i>=0)d.track.frames[i]=frame;else d.track.frames.push(frame);
  d.track.frames.sort((a,b)=>a.t-b.t);refresh();msg('Posição salva no quadro de '+d.t.toFixed(1).replace('.',',')+' s.');
