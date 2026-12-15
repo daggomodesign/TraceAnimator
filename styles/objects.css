@@ -7,3 +7,28 @@
 .object-row{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 4px;border-bottom:1px solid #282a35}.object-row.active{background:#44385f}.object-row button{padding:4px 6px;font-size:12px;min-height:28px;border-radius:5px}.object-row .object-mark{width:31px;flex:none}.object-row .object-mark[aria-pressed=true]{color:#1a1224;background:#b494ff}.object-row .object-name{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.object-row .object-kind{flex:none;font-size:10px;color:#aca3bd}
 .objects-nav,.objects-actions,.objects-rename{display:flex;gap:4px}.objects-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.objects-actions button,.objects-nav button,.objects-rename button{padding:5px 3px;font-size:11px;min-width:0}.objects-nav button{flex:1}.objects-rename input{flex:1;min-width:0;background:#11131a;color:#fff;border:1px solid #494658;border-radius:6px;padding:5px;font:inherit}.objects-rename button{width:86px;flex:none}
 @media(max-height:600px){#objects-panel{gap:4px;padding:7px}.objects-hint{font-size:10px}.objects-feedback{min-height:24px;font-size:10px}.objects-actions button,.objects-nav button,.objects-rename button{padding:3px;min-height:26px}.object-row button{min-height:25px;padding:2px 5px}}
+
+/* Enquanto a árvore está aberta, o palco fica livre para localizar as partes. */
+#objects-highlight{position:fixed;z-index:89999;pointer-events:none;border:2px dashed #f72e94;background:rgba(241,42,143,.12);box-shadow:0 0 0 1px #fff;box-sizing:border-box}
+#objects-highlight[hidden]{display:none}
+#objects-highlight span{position:absolute;left:-2px;top:-20px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#a71765;color:white;font:700 10px system-ui,sans-serif;padding:2px 5px;border-radius:4px}
+body.objects-open main>section>.top,body.objects-open main>section>.timeline,body.objects-open main>section>.status,body.objects-open main>aside{display:none!important}
+body.objects-open main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:none;margin:0;padding:8px calc(min(390px,100vw - 16px) + 16px) 8px 8px}
+body.objects-open main>section.panel{display:flex;flex-direction:column;min-height:0}
+body.objects-open .stage{height:calc(100dvh - 85px);min-height:40px;flex:1 1 auto}
+@media(max-width:700px) and (orientation:portrait){
+ body.objects-open main{padding:4px 4px calc(min(49dvh,330px) + 12px);grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+ body.objects-open .stage{height:auto;min-height:30px;flex:1 1 0}
+ body.objects-open #objects-panel{top:auto;left:4px;right:4px;bottom:4px;width:auto;height:min(49dvh,330px);gap:3px;padding:6px}
+ body.objects-open .objects-head button{padding:3px 9px}
+ body.objects-open .objects-hint{font-size:10px;line-height:1.15}
+ body.objects-open .objects-feedback{font-size:10px;line-height:1.15;min-height:22px}
+ body.objects-open .objects-actions button,body.objects-open .objects-nav button,body.objects-open .objects-rename button{min-height:25px;padding:3px;font-size:10px}
+ body.objects-open .objects-list{min-height:45px}
+ body.objects-open .object-row button{min-height:25px;padding:2px 5px}
+}
+
+/* A caixa fica acima do botão no cabeçalho; o mouse virtual continua utilizável. */
+body.objects-open #objects-panel{z-index:100000}
+body.objects-open .ta-float{z-index:100002}
+body.objects-open #ta-cursor{z-index:100003}
