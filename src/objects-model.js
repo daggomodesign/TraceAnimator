@@ -7,7 +7,10 @@ const objectModel=(()=>{
  const isGroup=el=>el?.localName==='g'&&el.getAttribute('data-trace-wrapper')!=='1';
  const cssOK=()=>!svg.querySelector('style');
  function refTo(el){const id=el.getAttribute('id');if(!id)return false;return [...svg.querySelectorAll('*')].some(n=>[...n.attributes].some(a=>{const v=a.value;return ((a.localName==='href')&&v==='#'+id)||v.includes('url(#'+id+')')||v.includes('url("#'+id+'")')||v.includes("url('#"+id+"')")}))}
- function plainGroup(el){return isGroup(el)&&[...el.attributes].every(a=>['id','data-name','data-ta-name','data-ta-group'].includes(a.name))&&!refTo(el)}
+ function plainGroup(el){return isGroup(el)&&[...el.attributes].every(a=>['id','data-name','data-ta-name','data-ta-group'].includes(a.name)||(a.name==='class'&&a.value.trim()==='selected'))&&!refTo(el)}
+ // Uma trilha de identidade pode ser removida sem alterar a imagem.
+ const stationary=el=>!tracks.has(el)||tracks.get(el).frames.every(f=>f.x===0&&f.y===0&&f.rotation===0&&f.scale===100&&f.opacity===100);
+ const animatedWarning='Esta operação está bloqueada porque o grupo tem animação. Preserve a trilha para não alterar o movimento.';
  const unsafe='Esta operação está bloqueada para preservar estilos, efeitos ou referências do SVG.';
  function group(nodes){
   if(!cssOK())return {error:unsafe};if(nodes.length<2)return {error:'Marque pelo menos dois objetos vizinhos para agrupar.'};
@@ -19,6 +22,8 @@ const objectModel=(()=>{
  function ungroup(node){
   if(!isGroup(node))return {error:'Selecione um grupo para desagrupar.'};
   if(!cssOK()||!plainGroup(node))return {error:unsafe};
+  if(!stationary(node))return {error:animatedWarning};
+  const track=tracks.get(node);if(track){if(selected===track){node.classList.remove('selected');selected=null;$('#selection').textContent='Nenhuma forma selecionada';renderKeys()}track.outer.replaceWith(node);tracks.delete(node)}
   const parent=node.parentElement;while(node.firstChild)parent.insertBefore(node.firstChild,node);node.remove();return {node:null};
  }
  function order(node,forward){
@@ -30,13 +35,13 @@ const objectModel=(()=>{
   if(!node)return {error:'Selecione um objeto.'};if(!cssOK())return {error:unsafe};
   const root=rootOf(node),parent=root.parentElement,list=entries(parent),i=list.findIndex(x=>x.root===root),previous=list[i-1];
   if(!previous||!isGroup(previous.node))return {error:'O objeto precisa estar logo após um grupo para entrar nele.'};
-  if(!plainGroup(previous.node))return {error:unsafe};previous.node.append(root);return {node};
+  if(!plainGroup(previous.node))return {error:unsafe};if(!stationary(previous.node))return {error:animatedWarning};previous.node.append(root);return {node};
  }
  function outdent(node){
   if(!node)return {error:'Selecione um objeto.'};if(!cssOK())return {error:unsafe};
   const root=rootOf(node),parent=root.parentElement;if(!isGroup(parent)||parent===svg)return {error:'Este objeto não está dentro de um grupo.'};
-  if(!plainGroup(parent))return {error:unsafe};const list=entries(parent);if(list[list.length-1]?.root!==root)return {error:'Mova o objeto para o fim do grupo antes de retirá-lo.'};
-  parent.parentElement.insertBefore(root,parent.nextSibling);return {node};
+  if(!plainGroup(parent))return {error:unsafe};if(!stationary(parent))return {error:animatedWarning};const list=entries(parent);if(list[list.length-1]?.root!==root)return {error:'Mova o objeto para o fim do grupo antes de retirá-lo.'};
+  const groupRoot=rootOf(parent);groupRoot.parentElement.insertBefore(root,groupRoot.nextSibling);return {node};
  }
  return {rootOf,entries,isGroup,group,ungroup,order,indent,outdent};
 })();
