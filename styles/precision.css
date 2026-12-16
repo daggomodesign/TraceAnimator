@@ -1,0 +1,45 @@
+/* Precision arrows injected beside each property slider by src/sliders.js. */
+.precision-arrows{
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr) 48px;
+  align-items:center;
+  gap:8px;
+  min-height:48px;
+  margin:0 0 2px;
+}
+.precision-arrow{
+  display:grid;
+  place-items:center;
+  width:48px;
+  min-width:48px;
+  min-height:44px;
+  padding:0;
+  border:1px solid var(--edge,#363a49);
+  border-radius:10px;
+  background:#2a2d3b;
+  color:var(--text,#f1eff8);
+  font:600 24px/1 system-ui,sans-serif;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.precision-arrow:hover{border-color:var(--accent,#b494ff)}
+.precision-arrow:focus-visible{outline:3px solid var(--accent,#b494ff);outline-offset:2px}
+.precision-arrow:disabled{opacity:.45;cursor:default}
+.precision-step{
+  min-width:0;
+  color:var(--muted,#aaa9ba);
+  font-size:12px;
+  line-height:1.25;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+@media(max-width:700px){
+  .precision-arrows{grid-template-columns:48px minmax(0,1fr) 48px;gap:5px;min-height:48px}
+  .precision-arrow{width:48px;min-width:48px;min-height:48px}
+  .precision-step{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){.precision-arrow{transition:border-color .12s ease,background-color .12s ease}}
+
+.precision-arrows[hidden]{display:none!important}
+.precision-toggle{padding:2px 6px;margin-left:4px;min-height:28px;font-size:10px;line-height:1}
