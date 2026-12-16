@@ -1,0 +1,36 @@
+/* Tema AMOLED: a interface é monocromática; o palco e os SVGs não são recoloridos. */
+:root{color-scheme:dark;--bg:#000;--panel:#000;--edge:#444;--accent:#fff;--text:#fff;--muted:#bdbdbd}
+body,.panel,.timeline,#ta-tracks,#objects-panel,.objects-list,#mupi-panel,.property-control,.ta-pivot-loupe{background:#000;color:var(--text)}
+.panel,.timeline,#ta-tracks,#objects-panel,.objects-list,.property-control{border-color:var(--edge)}
+button,.btn,input[type=number],.objects-rename input{background:#111;color:#fff;border-color:#555}
+button:hover,.btn:hover,button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px;border-color:#fff}
+button.primary{background:#fff;color:#000;border-color:#fff}
+button:disabled{opacity:.48}
+input[type=range]{accent-color:#fff}
+.property-slider::-webkit-slider-runnable-track{background:#555}
+.property-slider::-webkit-slider-thumb{background:#fff;border-color:#000;box-shadow:0 0 0 2px #fff}
+.property-slider::-moz-range-track{background:#555}
+.property-slider::-moz-range-thumb{background:#fff;border-color:#000;box-shadow:0 0 0 2px #fff}
+.property-select.is-selected,.object-row .object-mark[aria-pressed=true],.ta-key.held .ta-press{background:#fff;color:#000;border-color:#fff}
+.property-control.property-active,aside.panel .property-control.property-active,.mupi-panel.is-active{border-color:#fff;box-shadow:inset 0 0 0 1px #888}
+.mupi-property-buttons button[aria-pressed=true],aside.panel .ta-property-mobile-picker button[aria-pressed=true],.object-row.active,.ta-track-row.is-selected{background:#303030;color:#fff;border-color:#fff}
+.mupi-classification,.mupi-preview-note,.property-context{background:#151515;border-color:#777;color:#eee}
+.property-mupi-open{border-color:#aaa;color:#fff}
+.objects-hint,.objects-feedback,.object-row .object-kind,.ta-tracks-heading{color:#bdbdbd}
+.object-row{border-bottom-color:#333}
+.ta-track-name{border-right-color:#444}
+.ta-track-key::after{background:#fff;border-color:#fff}
+.ta-track-cursor{background:#fff;box-shadow:0 0 0 1px #000}
+body:not(.objects-open) main>section>.top>#ta-properties-toggle{border-color:#aaa;color:#fff}
+body.ta-properties-open:not(.objects-open) #ta-properties-toggle,#ta-dock-tabs #ta-timeline-toggle[aria-expanded=true]{background:#fff;color:#000;border-color:#fff}
+#ta-dock-tabs #ta-timeline-toggle{background:#111;border-color:#777}
+/* O estado de gravação continua distinguível pelo ícone de parar e pela inversão. */
+#ta-dock-tabs #ta-stop-record,aside.panel #ta-properties-stop,body:not(.objects-open) .timeline .timehead>#ta-dock-tabs #ta-stop-record:not([hidden]),body:not(.objects-open) #ta-gesture-record[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+aside.panel #ta-property-message{color:#eee}
+#ta-mouse-toggle{background:#111;border-color:#aaa;color:#fff}
+#ta-mouse-toggle[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.ta-float{background:#000;border-color:#aaa;color:#fff}.ta-grip{background:#252525;color:#fff}.ta-key+.ta-key{border-color:#555}#ta-surface{color:#ddd}
+#objects-highlight{border-color:#fff;background:rgba(255,255,255,.08);box-shadow:0 0 0 1px #000}
+#objects-highlight span{background:#000;color:#fff;border:1px solid #fff}
+.stage .selected{outline-color:#111}
+*{scrollbar-color:#777 #000}
