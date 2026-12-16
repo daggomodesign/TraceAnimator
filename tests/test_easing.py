@@ -4,7 +4,7 @@ import os
 import shutil
 import xml.etree.ElementTree as ET
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = Path(os.environ.get("TRACEANIMATOR_FILE", ROOT / "index.html")).resolve().as_uri()
@@ -73,7 +73,7 @@ with sync_playwright() as p:
 
     page.reload()
     page.locator("#project-file").set_input_files(project_path)
-    assert "Projeto aberto" in page.locator("#status").inner_text()
+    expect(page.locator("#status")).to_contain_text("Projeto aberto", timeout=5000)
     page.locator("#sol").click()
     assert abs(page.evaluate("at(selected,.5).x") - 31.5) < 1.5
 
