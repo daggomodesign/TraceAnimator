@@ -49,6 +49,7 @@ def test_compact_mobile_layout_and_controls():
                 has_touch=True,
             )
             page.goto(URL)
+            page.evaluate("document.querySelector('link[href=\"styles/compact-mobile.css\"]')?.remove()")
             before = metrics(page)
             inject_compact_css(page)
             after = metrics(page)
@@ -151,6 +152,7 @@ def test_compact_mobile_layout_and_controls():
                 has_touch=width < 700,
             )
             page.goto(URL)
+            page.evaluate("document.querySelector('link[href=\"styles/compact-mobile.css\"]')?.remove()")
             before = metrics(page)
             inject_compact_css(page)
             after = metrics(page)
