@@ -64,7 +64,7 @@ with sync_playwright() as p:
         args=["--no-sandbox"],
     )
     page = browser.new_page(
-        accept_downloads=True, viewport={"width": 390, "height": 844}
+        accept_downloads=True, viewport={"width": 1024, "height": 844}
     )
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

@@ -16,7 +16,7 @@ Em uma tela em pé, o editor é compacto para manter palco, linha do tempo e pro
 
 ## Gerar um único HTML offline
 
-Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`; para gerar a versão distribuível v0.18.5, use `python3 build_offline.py --output dist/TraceAnimator-v0.18.5.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
+Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`; para gerar a versão distribuível v0.18.6, use `python3 build_offline.py --output dist/TraceAnimator-v0.18.6.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
 
 ## Estrutura
 
@@ -38,6 +38,10 @@ Para os testes, instale Python, pytest e Playwright e disponibilize Chromium. Ex
 É um protótipo, ainda sem ferramenta caneta. Alguns SVGs complexos podem ser alterados na importação; scripts e referências externas são removidos. Trabalhe com cópias dos desenhos e guarde também o arquivo de projeto `.traceanimator`; exportar SVG não substitui salvar o projeto. Sem gravação, adicione um quadro para registrar os ajustes antes de salvar.
 
 A v0.18.5 usa tema AMOLED preto e branco na interface, preservando as cores dos desenhos e o fundo quadriculado do palco. O tempo atual continua visível junto ao slider e aos botões em todas as abas.
+
+### v0.18.6 — Suavização entre quadros
+
+Selecione a forma ou grupo, toque no quadro inicial na linha do tempo e escolha **Linear**, **Entrada suave**, **Saída suave** ou **Entrada e saída suaves** no painel de propriedades; **Aplicar** afeta somente o trecho até o próximo quadro dessa trilha. Linear continua sendo o padrão, inclusive em projetos antigos. A suavização é preservada ao salvar/abrir projetos e exportada em SVG animado por curvas `keySplines`.
 
 
 ### Painel Objetos (v0.9)

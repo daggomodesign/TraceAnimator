@@ -33,4 +33,8 @@ aside.panel #ta-property-message{color:#eee}
 #objects-highlight{border-color:#fff;background:rgba(255,255,255,.08);box-shadow:0 0 0 1px #000}
 #objects-highlight span{background:#000;color:#fff;border:1px solid #fff}
 .stage .selected{outline-color:#111}
+/* O novo controle também respeita o tema e o foco visível no teclado. */
+#ta-easing{background:#000;border-color:var(--edge);grid-column:1/-1;flex:0 0 auto}
+#ta-easing select{background:#111;color:#fff;border-color:#777;min-height:44px}
+#ta-easing select:focus-visible{outline:2px solid #fff;outline-offset:2px}
 *{scrollbar-color:#777 #000}
