@@ -27,12 +27,7 @@ def test_mobile_workspace_controls_and_state_layouts(tmp_path):
             page.set_default_timeout(7000)
             stage = page.locator("#stage")
             baseline_stage = stage.bounding_box()
-            assert baseline_stage["height"] >= (100 if height == 568 else 160), (width, height, baseline_stage)
-            timeline_box = page.locator(".timeline").bounding_box()
-            transport_box = page.locator(".ta-transport-bar").bounding_box()
-            assert stage.evaluate("e => e.nextElementSibling === document.querySelector('.timeline')")
-            assert timeline_box["height"] >= (240 if height == 568 else 320), (width, height, timeline_box)
-            assert timeline_box["y"] + timeline_box["height"] <= transport_box["y"] + 1
+            assert baseline_stage["height"] >= (175 if height == 568 else 300), (width, height, baseline_stage)
             assert page.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]") == [width, height]
 
             # The seven primary toolbar actions fit on one line and remain hittable.

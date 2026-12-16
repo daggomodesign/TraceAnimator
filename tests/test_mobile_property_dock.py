@@ -19,13 +19,15 @@ def test_mobile_canvas_inspector_and_safe_mupi(width, height):
         page.set_default_timeout(7000)
         stage = page.locator('#stage')
         original = stage.bounding_box()
-        assert original['height'] >= (100 if height == 568 else 160)
+        assert original['height'] >= (175 if height == 568 else 300)
         assert page.locator('.timeline').is_visible()
         assert page.locator('main > aside').is_hidden()
         page.locator('#ta-properties-toggle').click()
         opened = stage.bounding_box()
         panel = page.locator('main > aside').bounding_box()
-        assert opened['height'] >= original['height'] - 35
+        # The larger inspector may use some canvas space, but both remain usable.
+        assert opened['height'] >= 110
+        assert panel['height'] >= 239
         assert panel['y'] >= opened['y'] + opened['height']
         assert panel['y'] + panel['height'] <= height + 1
         assert page.locator('.timeline').is_hidden()
@@ -43,8 +45,8 @@ def test_mobile_canvas_inspector_and_safe_mupi(width, height):
         page.locator('#mupi-enter').scroll_into_view_if_needed()
         page.locator('#mupi-enter').click()
         assert page.locator('#mupi-editor').is_visible()
-        assert page.locator('#ta-property-time').is_disabled()
-        box = page.locator('#ta-property-time').bounding_box()
+        assert page.locator('#time').is_disabled()
+        box = page.locator('#time').bounding_box()
         page.touchscreen.tap(box['x'] + box['width']/2, box['y'] + box['height']/2)
         assert page.locator('#mupi-editor').is_visible()
         page.locator('#ta-properties-close').click()
@@ -73,20 +75,22 @@ def test_mobile_time_slider_and_icon_toolbar(width, height):
             assert button.bounding_box()['width'] >= 40
         stage_height = page.locator('#stage').bounding_box()['height']
         page.locator('#ta-properties-toggle').click()
-        slider = page.locator('#ta-property-time')
+        slider = page.locator('#time')
         duration = page.locator('#ta-property-duration')
-        for element in (slider, duration, page.locator('#ta-property-time-readout')):
+        assert page.locator('#ta-property-time').count() == 0
+        for element in (slider, duration):
             box = element.bounding_box()
             assert box and box['x'] >= 0 and box['x'] + box['width'] <= width
             assert box['y'] >= 0 and box['y'] + box['height'] <= height
-        assert page.locator('#stage').bounding_box()['height'] >= stage_height - 35
+        assert page.locator('#stage').bounding_box()['height'] >= 110
+        assert page.locator('main > aside').bounding_box()['height'] >= 239
         duration.fill('5')
         duration.dispatch_event('change')
         assert page.locator('#duration').input_value() == '5'
         assert slider.get_attribute('max') == '5'
         slider.evaluate("e => {e.value='2';e.dispatchEvent(new Event('input',{bubbles:true}))}")
         assert page.locator('#time').input_value() == '2'
-        assert '2,0' in page.locator('#ta-property-time-readout').inner_text()
+        assert page.locator('#clock').inner_text().startswith('2,0')
         page.locator('#ta-properties-close').click()
         assert page.locator('#time').input_value() == '2'
         assert page.locator('#duration').input_value() == '5'

@@ -16,7 +16,7 @@ Em uma tela em pé, o editor é compacto para manter palco, linha do tempo e pro
 
 ## Gerar um único HTML offline
 
-Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`; para gerar a versão distribuível v0.18.1, use `python3 build_offline.py --output dist/TraceAnimator-v0.18.1.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
+Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`; para gerar a versão distribuível v0.18.3, use `python3 build_offline.py --output dist/TraceAnimator-v0.18.3.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
 
 ## Estrutura
 
@@ -37,7 +37,7 @@ Para os testes, instale Python, pytest e Playwright e disponibilize Chromium. Ex
 
 É um protótipo, ainda sem ferramenta caneta. Alguns SVGs complexos podem ser alterados na importação; scripts e referências externas são removidos. Trabalhe com cópias dos desenhos e guarde também o arquivo de projeto `.traceanimator`; exportar SVG não substitui salvar o projeto. Sem gravação, adicione um quadro para registrar os ajustes antes de salvar.
 
-A v0.18.1 apresenta problemas conhecidos no espaço de trabalho móvel: a posição dos controles e o aproveitamento de espaço ainda precisam de correção. Não há uma correção publicada neste README.
+A v0.18.3 mantém um único slider temporal e a barra original de botões juntos abaixo do palco em todas as abas; o slider é o controle principal, enquanto duração e relógio continuam sincronizados. A remoção da cópia temporal libera espaço no painel de propriedades.
 
 
 ### Painel Objetos (v0.9)

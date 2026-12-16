@@ -13,7 +13,7 @@ SVG = (
     b'<circle id="other" cx="88" cy="38" r="15" fill="#55b8df"/>'
     b'</svg>'
 )
-VIEWPORTS = [(320, 568, True), (390, 844, True), (1280, 900, False)]
+VIEWPORTS = [(320, 568, True), (360, 720, True), (390, 844, True), (1280, 900, False)]
 
 
 def assert_on_screen(page, locator):
@@ -26,7 +26,7 @@ def assert_on_screen(page, locator):
     ), box
 
 
-def test_transport_is_below_timeline_persistent_and_functional():
+def test_transport_is_adjacent_persistent_and_functional():
     executable = shutil.which("chromium") or shutil.which("chromium-browser")
     assert executable, "Chromium is required for this regression check"
     with sync_playwright() as playwright:
@@ -54,11 +54,18 @@ def test_transport_is_below_timeline_persistent_and_functional():
                 stage = page.locator("#stage")
                 bar = page.locator(".ta-transport-bar")
                 assert bar.is_visible()
-                timeline = page.locator(".timeline")
-                assert stage.evaluate("el => el.nextElementSibling === document.querySelector('.timeline')")
-                assert timeline.evaluate("el => el.parentElement === document.querySelector('main > section.panel')")
-                assert bar.evaluate("el => el.parentElement === document.querySelector('main')")
-                assert timeline.bounding_box()["y"] + timeline.bounding_box()["height"] <= bar.bounding_box()["y"] + 1
+                assert page.evaluate("""() => {
+                    const rect=s=>document.querySelector(s).getBoundingClientRect();
+                    const stage=rect('#stage'), time=rect('#time'), transport=rect('.ta-transport-bar'), timeline=rect('.timeline');
+                    const duration=rect('.timehead>label'), dock=rect('#ta-dock-tabs');
+                    return Math.abs(time.top-stage.bottom)<=6 && time.bottom<=transport.top &&
+                        transport.top-time.bottom<=6 && (document.body.classList.contains('objects-open') || document.body.classList.contains('ta-properties-open') || transport.bottom<=timeline.top+8) &&
+                        Math.abs((duration.y+duration.height/2)-(dock.y+dock.height/2)) <= 2;
+                }""")
+                assert page.locator("#time").count() == 1
+                assert page.locator('.timeline').evaluate("el => el.querySelectorAll('#time').length === 0 && el.querySelectorAll('#play').length === 0")
+                assert page.locator('#time').is_visible()
+                assert page.locator('#ta-property-time').count() == 0
                 for selector in ("#play", "#add", "#remove", "#ta-undo", "#ta-redo", "#ta-gesture-record"):
                     control = bar.locator(selector)
                     assert control.count() == 1 and control.is_visible(), selector
@@ -77,30 +84,58 @@ def test_transport_is_below_timeline_persistent_and_functional():
                 bar.locator("#remove").click()
                 assert page.evaluate("selected.frames.length") == before
 
+                expand = page.locator("#ta-timeline-toggle")
+                expand.click()
+                assert page.locator("body").evaluate("el => el.classList.contains('ta-timeline-expanded')")
+                assert bar.is_visible()
+                assert stage.bounding_box()["height"] >= 80
+                expand.click()
+
+                record = bar.locator("#ta-gesture-record")
                 page.locator("#objects-open").click()
                 assert page.locator("#objects-panel").is_visible()
                 assert bar.is_visible(), "Transport must remain visible in the Objects view"
+                for selector in ("#play", "#add", "#remove", "#ta-undo", "#ta-redo", "#ta-gesture-record"):
+                    assert bar.locator(selector).is_visible(), selector
+                record.click()
+                assert record.get_attribute("aria-pressed") == "true"
+                record.click()
+                assert record.get_attribute("aria-pressed") == "false"
+                assert page.locator("#time").is_visible(), "The shared scrubber must remain available in Objects"
+                assert page.evaluate("""() => {
+                    const s=document.querySelector('#stage').getBoundingClientRect();
+                    const b=document.querySelector('.ta-transport-bar').getBoundingClientRect();
+                    const t=document.querySelector("#time").getBoundingClientRect();
+                    return t.top>=s.bottom-1 && t.bottom<=b.top+1 && b.top-t.bottom<=8;
+                }""")
                 assert_on_screen(page, bar.locator("#play"))
+                page.locator("#time").evaluate("el => {el.value='0.3';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+                assert page.locator("#clock").inner_text().startswith("0,3")
                 page.locator("#objects-close").click()
 
                 property_toggle = page.locator("#ta-properties-toggle")
                 if property_toggle.is_visible():
                     property_toggle.click()
                     assert bar.is_visible(), "Transport must remain visible in the Properties view"
+                    for selector in ("#play", "#add", "#remove", "#ta-undo", "#ta-redo", "#ta-gesture-record"):
+                        assert bar.locator(selector).is_visible(), selector
                     assert not page.locator(".timeline").is_visible()
-                    property_panel = page.locator("#ta-properties-panel")
-                    assert property_panel.is_visible()
-                    assert stage.bounding_box()["y"] + stage.bounding_box()["height"] <= property_panel.bounding_box()["y"] + 1
-                    assert property_panel.bounding_box()["y"] + property_panel.bounding_box()["height"] <= bar.bounding_box()["y"] + 1
+                    assert page.locator("#time").is_visible(), "The single shared scrubber must stay visible"
+                    assert page.locator('#ta-property-time').count() == 0
+                    assert page.evaluate("""() => {
+                        const s=document.querySelector('#stage').getBoundingClientRect();
+                        const b=document.querySelector('.ta-transport-bar').getBoundingClientRect();
+                        const t=document.querySelector("#time").getBoundingClientRect();
+                    return t.top>=s.bottom-1 && t.bottom<=b.top+1 && b.top-t.bottom<=8;
+                    }""")
                     assert_on_screen(page, bar.locator("#add"))
-                    property_toggle.click()
-                page.locator("#objects-open").click()
-                assert bar.is_visible()
-                objects_panel = page.locator("#objects-panel")
-                assert objects_panel.is_visible()
-                if touch:
-                    assert objects_panel.bounding_box()["y"] + objects_panel.bounding_box()["height"] <= bar.bounding_box()["y"] + 1
-                assert_on_screen(page, bar.locator("#play"))
+                    page.locator('#time').evaluate("el => {el.value='0.2';el.dispatchEvent(new Event('input',{bubbles:true}))}")
+                    assert page.locator('#clock').inner_text().startswith('0,2')
+                    page.locator('#ta-properties-close').click()
+                    assert page.locator('#time').is_visible()
+                    page.locator('#ta-properties-toggle').click()
+                    assert page.locator('#time').is_visible()
+                    page.locator('#ta-properties-close').click()
                 assert not errors, (width, errors)
                 context.close()
         finally:
