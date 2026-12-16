@@ -34,17 +34,18 @@ function select(node){
  feedback(objectModel.isGroup(node)?'Grupo selecionado. Feche o painel para animar o conjunto.':'Objeto selecionado. Marque + para agrupar vários.');render();
 }
 function run(result,success){if(result.error){feedback(result.error);return}stop();active=result.node;marked.clear();if(active)name.value=displayName(active);else name.value='';render();feedback(success)}
+function runAction(action,success,label){historyAPI.begin(label);let result;try{result=action();historyAPI.commit()}catch(e){historyAPI.cancel();throw e}run(result,success)}
 $('#objects-open').onclick=()=>{panel.hidden=false;document.body.classList.add('objects-open');render();feedback('Toque no nome ou no + para ver a parte destacada.');cancelAnimationFrame(previewFrame);previewFrame=requestAnimationFrame(preview)};
 $('#objects-close').onclick=()=>{panel.hidden=true;document.body.classList.remove('objects-open');cancelAnimationFrame(previewFrame);highlight.hidden=true};
 $('#objects-scroll-up').onclick=()=>list.scrollBy({top:-130,behavior:'smooth'});
 $('#objects-scroll-down').onclick=()=>list.scrollBy({top:130,behavior:'smooth'});
-$('#object-rename').onclick=()=>{if(!active){feedback('Selecione um objeto primeiro.');return}const v=name.value.trim();if(!v){feedback('Escreva um nome.');return}active.setAttribute('data-ta-name',v.slice(0,80));if(selected?.element===active)$('#selection').textContent='Selecionado: '+v.slice(0,80);render();feedback('Nome alterado sem mudar o ID do SVG.')};
-$('#object-group').onclick=()=>run(objectModel.group([...marked]),'Objetos agrupados. As trilhas continuam nas formas.');
-$('#object-ungroup').onclick=()=>run(objectModel.ungroup(active),'Grupo desfeito.');
-$('#object-back').onclick=()=>run(objectModel.order(active,false),'Objeto movido para trás na ordem de desenho.');
-$('#object-forward').onclick=()=>run(objectModel.order(active,true),'Objeto movido para frente na ordem de desenho.');
-$('#object-indent').onclick=()=>run(objectModel.indent(active),'Objeto colocado dentro do grupo anterior.');
-$('#object-outdent').onclick=()=>run(objectModel.outdent(active),'Objeto retirado do grupo.');
+$('#object-rename').onclick=()=>{if(!active){feedback('Selecione um objeto primeiro.');return}const v=name.value.trim();if(!v){feedback('Escreva um nome.');return}historyAPI.begin('Renomear objeto');active.setAttribute('data-ta-name',v.slice(0,80));historyAPI.commit();if(selected?.element===active)$('#selection').textContent='Selecionado: '+v.slice(0,80);render();feedback('Nome alterado sem mudar o ID do SVG.')};
+$('#object-group').onclick=()=>runAction(()=>objectModel.group([...marked]),'Objetos agrupados. As trilhas continuam nas formas.','Agrupar objetos');
+$('#object-ungroup').onclick=()=>runAction(()=>objectModel.ungroup(active),'Grupo desfeito.','Desagrupar objetos');
+$('#object-back').onclick=()=>runAction(()=>objectModel.order(active,false),'Objeto movido para trás na ordem de desenho.','Ordenar objetos');
+$('#object-forward').onclick=()=>runAction(()=>objectModel.order(active,true),'Objeto movido para frente na ordem de desenho.','Ordenar objetos');
+$('#object-indent').onclick=()=>runAction(()=>objectModel.indent(active),'Objeto colocado dentro do grupo anterior.','Entrar no grupo');
+$('#object-outdent').onclick=()=>runAction(()=>objectModel.outdent(active),'Objeto retirado do grupo.','Sair do grupo');
 document.addEventListener('ta:selection',()=>{if(selected){active=selected.element;name.value=displayName(active);if(!panel.hidden)render()}});
 new MutationObserver(()=>{active=null;marked.clear();name.value='';if(!panel.hidden)render()}).observe(stage,{childList:true});
 })();
