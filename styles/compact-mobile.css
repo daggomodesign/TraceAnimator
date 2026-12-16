@@ -124,3 +124,11 @@
   font-size:12px;
  }
 }
+
+@media (max-width:700px) and (orientation:portrait){
+ #ta-gesture-controls{min-height:32px!important;margin:2px 0!important}
+ #ta-gesture-status{display:none}
+ aside.panel .property-controls{grid-auto-rows:minmax(105px,max-content);align-items:start}
+ aside.panel .property-control{min-height:105px;height:auto}
+ aside.panel .property-control>label, aside.panel .property-slider, aside.panel .property-readout, aside.panel .property-control input[type=number]{flex-shrink:0}
+}
