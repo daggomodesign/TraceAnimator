@@ -28,10 +28,10 @@ document.addEventListener('mouseup',e=>{
  if(!dragState||e.button!==0)return;
  const d=dragState;dragState=null;if(!d.moved){historyAPI.commit();return}ignoreNextClick=true;setTimeout(()=>{ignoreNextClick=false},250);
  const frame={...d.value,t:d.t},i=d.track.frames.findIndex(f=>Math.abs(f.t-d.t)<.001);
- if(i>=0)d.track.frames[i]=frame;else d.track.frames.push(frame);
+ if(i>=0)d.track.frames[i]={...d.track.frames[i],...frame};else d.track.frames.push(frame);
  d.track.frames.sort((a,b)=>a.t-b.t);historyAPI.commit();refresh();msg('Posição salva no quadro de '+d.t.toFixed(1).replace('.',',')+' s.');
 });
-const at = function at(track,t){const f=track.frames;if(t<=f[0].t)return {...f[0]};if(t>=f[f.length-1].t)return {...f[f.length-1]};let i=1;while(f[i].t<t)i++;let a=f[i-1],b=f[i],p=(t-a.t)/(b.t-a.t),v={};props.forEach(k=>v[k]=a[k]+(b[k]-a[k])*p);return v};
+const at = function at(track,t){const f=track.frames;if(t<=f[0].t)return {...f[0]};if(t>=f[f.length-1].t)return {...f[f.length-1]};let i=1;while(f[i].t<t)i++;let a=f[i-1],b=f[i],p=(t-a.t)/(b.t-a.t);p=easingProgress(easingFor(a),p);const v={};props.forEach(k=>v[k]=a[k]+(b[k]-a[k])*p);return v};
 
 
 // Explicit, non-canvas deselection keeps the animation track and frames intact.
