@@ -20,7 +20,8 @@ with sync_playwright() as p:
     page.locator('#file').set_input_files({'name': 'gesture.svg', 'mimeType': 'image/svg+xml', 'buffer': SVG})
     page.wait_for_function("document.querySelector('#status').textContent.includes('Desenho aberto')")
     page.evaluate("choose({target:svg.querySelector('#shape'),stopPropagation(){}})")
-    page.add_script_tag(path=str(ROOT / 'src' / 'gesture-recording.js'))
+    if page.locator('#ta-gesture-record').count() == 0:
+        page.add_script_tag(path=str(ROOT / 'src' / 'gesture-recording.js'))
     assert page.locator('#ta-gesture-record').count() == 1
 
     # Preserve an unrelated transform attribute/key and confirm history hooks are called.
