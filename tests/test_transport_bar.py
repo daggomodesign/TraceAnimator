@@ -26,7 +26,7 @@ def assert_on_screen(page, locator):
     ), box
 
 
-def test_transport_is_adjacent_persistent_and_functional():
+def test_transport_is_below_timeline_persistent_and_functional():
     executable = shutil.which("chromium") or shutil.which("chromium-browser")
     assert executable, "Chromium is required for this regression check"
     with sync_playwright() as playwright:
@@ -54,7 +54,11 @@ def test_transport_is_adjacent_persistent_and_functional():
                 stage = page.locator("#stage")
                 bar = page.locator(".ta-transport-bar")
                 assert bar.is_visible()
-                assert stage.evaluate("el => el.nextElementSibling === document.querySelector('.ta-transport-bar')")
+                timeline = page.locator(".timeline")
+                assert stage.evaluate("el => el.nextElementSibling === document.querySelector('.timeline')")
+                assert timeline.evaluate("el => el.parentElement === document.querySelector('main > section.panel')")
+                assert bar.evaluate("el => el.parentElement === document.querySelector('main')")
+                assert timeline.bounding_box()["y"] + timeline.bounding_box()["height"] <= bar.bounding_box()["y"] + 1
                 for selector in ("#play", "#add", "#remove", "#ta-undo", "#ta-redo", "#ta-gesture-record"):
                     control = bar.locator(selector)
                     assert control.count() == 1 and control.is_visible(), selector
@@ -84,7 +88,19 @@ def test_transport_is_adjacent_persistent_and_functional():
                     property_toggle.click()
                     assert bar.is_visible(), "Transport must remain visible in the Properties view"
                     assert not page.locator(".timeline").is_visible()
+                    property_panel = page.locator("#ta-properties-panel")
+                    assert property_panel.is_visible()
+                    assert stage.bounding_box()["y"] + stage.bounding_box()["height"] <= property_panel.bounding_box()["y"] + 1
+                    assert property_panel.bounding_box()["y"] + property_panel.bounding_box()["height"] <= bar.bounding_box()["y"] + 1
                     assert_on_screen(page, bar.locator("#add"))
+                    property_toggle.click()
+                page.locator("#objects-open").click()
+                assert bar.is_visible()
+                objects_panel = page.locator("#objects-panel")
+                assert objects_panel.is_visible()
+                if touch:
+                    assert objects_panel.bounding_box()["y"] + objects_panel.bounding_box()["height"] <= bar.bounding_box()["y"] + 1
+                assert_on_screen(page, bar.locator("#play"))
                 assert not errors, (width, errors)
                 context.close()
         finally:

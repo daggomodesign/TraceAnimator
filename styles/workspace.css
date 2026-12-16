@@ -507,3 +507,58 @@ body.objects-open main>section>.ta-transport-bar{display:flex!important}
     height:clamp(205px,calc(35dvh - 48px),210px)
   }
 }
+
+
+/* Bottom dock: canvas first, active timeline/inspector next, transport last. */
+main>.ta-transport-bar{grid-column:1 / -1;min-width:0}
+#stage{height:clamp(280px,43dvh,520px)}
+main>aside.panel{max-height:calc(100dvh - 20px)}
+main>aside.panel .property-controls{max-height:min(80dvh,820px)}
+#ta-tracks .ta-track-rows{height:126px}
+body.ta-timeline-expanded #ta-tracks .ta-track-rows{height:min(38dvh,300px)}
+@media(max-width:700px){
+  main>.ta-transport-bar{flex:0 0 auto;align-self:stretch}
+}
+@media(max-width:700px) and (orientation:portrait){
+  body:not(.objects-open) main>section.panel{flex:1 1 0;min-height:0}
+  body:not(.objects-open) #stage{flex:.85 1 110px;min-height:90px}
+  body:not(.objects-open) .timeline{flex:1.35 1 245px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  body:not(.objects-open) #ta-tracks .ta-track-rows{height:118px}
+  body.ta-timeline-expanded:not(.objects-open) #ta-tracks .ta-track-rows{height:min(38dvh,280px)}
+  body:not(.objects-open) main>aside.panel{flex:0 0 clamp(250px,40dvh,310px);height:clamp(250px,40dvh,310px)}
+  body.ta-properties-open:not(.objects-open) main>aside.panel{flex:0 0 clamp(250px,40dvh,310px);height:clamp(250px,40dvh,310px)}
+  body:not(.objects-open) main>.ta-transport-bar{min-height:42px;margin:3px 0 0}
+  body:not(.objects-open) main>.ta-transport-bar>*{min-height:40px}
+  body.objects-open main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:4px 4px calc(min(38dvh,270px) + 54px);gap:4px}
+  body.objects-open main>section.panel{min-height:0;overflow:hidden}
+  body.objects-open #stage{height:auto;min-height:30px;flex:1 1 0}
+  body.objects-open main>.ta-transport-bar{min-height:40px;margin:0;z-index:2}
+}
+@media(max-width:700px) and (orientation:landscape){
+  body.objects-open main{grid-template-rows:minmax(0,1fr) auto}
+  body.objects-open main>.ta-transport-bar{margin:0;min-height:40px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body.objects-open main{grid-template-rows:minmax(0,1fr) auto}
+}
+
+/* Keep the transport row after the inspector when the latter replaces timeline. */
+main>aside.panel{order:2}
+main>.ta-transport-bar{order:3}
+@media(min-width:701px){
+  main{height:calc(100dvh - 56px);grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+  main>section.panel{min-height:0;overflow:hidden}
+  #stage{flex:0 1 auto}
+  .timeline{display:flex;flex-direction:column;flex:1 1 270px;min-height:180px;overflow:auto}
+  .timeline #ta-tracks .ta-track-rows{height:126px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  body.objects-open main{padding-bottom:calc(min(38dvh,270px) + 70px)}
+}
+
+/* In the portrait Objects view, reserve the dock above the bottom controls. */
+@media(max-width:700px) and (orientation:portrait){
+  body.objects-open main{padding-bottom:4px}
+  body.objects-open #objects-panel{bottom:48px}
+  body.objects-open main>.ta-transport-bar{margin-top:calc(min(49dvh,330px) - 4px);margin-bottom:0}
+}

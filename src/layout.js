@@ -4,16 +4,23 @@ const workspace=main?.querySelector(':scope > section.panel');
 const aside=main?.querySelector(':scope > aside.panel');
 const timeline=workspace?.querySelector('.timeline');
 const stage=workspace?.querySelector('#stage');
+const status=workspace?.querySelector(':scope > .status');
 const transport=timeline?.querySelector(':scope > .top');
 const keys=document.getElementById('keys');
 if(!workspace||!aside||!timeline||!stage||!transport||!keys)return;
+// Status stays above the drawing so canvas, timeline, and active dock read as
+// one uninterrupted vertical stack.
+if(status)stage.insertAdjacentElement('beforebegin',status);
 timeline.id='timeline';
 // Keep the existing, handler-bound transport row next to the canvas. Moving
 // the node (rather than recreating its buttons) preserves listeners and any
 // controls other scripts add to this same row.
 transport.classList.remove('top');
 transport.classList.add('ta-transport-bar');
-stage.insertAdjacentElement('afterend',transport);
+// Keep the timeline (or the active inspector in mobile mode) between the
+// canvas and this shared bottom row. Placing the existing node at main level
+// preserves its original handlers while keeping it last in every view.
+main.insertBefore(transport,aside.nextSibling);
 const controls=document.createElement('nav');
 controls.id='ta-dock-tabs';
 controls.setAttribute('aria-label','Controles do espaço de trabalho');

@@ -16,7 +16,7 @@ Em uma tela em pé, o editor é compacto para manter palco, linha do tempo e pro
 
 ## Gerar um único HTML offline
 
-Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`; para gerar a versão distribuível v0.13, use `python3 build_offline.py --output dist/TraceAnimator-v0.13.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
+Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`; para gerar a versão distribuível v0.18.1, use `python3 build_offline.py --output dist/TraceAnimator-v0.18.1.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
 
 ## Estrutura
 
@@ -51,3 +51,7 @@ Os sliders usam faixas menores e valores numéricos opcionais. Selecione uma for
 ### Controles simplificados (v0.13)
 
 Os botões de ajuste por setas foram removidos. Permanecem os sliders de passo fino (0,1), a edição numérica opcional e o pivô editável, além dos controles Mouse touch para operação em telas sensíveis ao toque.
+
+### v0.18.1
+
+Mais espaço para a linha do tempo e as propriedades; a barra de controles foi posicionada abaixo do canvas para liberar espaço à linha do tempo.

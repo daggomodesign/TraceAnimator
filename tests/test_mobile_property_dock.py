@@ -19,7 +19,7 @@ def test_mobile_canvas_inspector_and_safe_mupi(width, height):
         page.set_default_timeout(7000)
         stage = page.locator('#stage')
         original = stage.bounding_box()
-        assert original['height'] >= (175 if height == 568 else 300)
+        assert original['height'] >= (100 if height == 568 else 160)
         assert page.locator('.timeline').is_visible()
         assert page.locator('main > aside').is_hidden()
         page.locator('#ta-properties-toggle').click()
