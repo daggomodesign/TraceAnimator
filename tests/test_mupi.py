@@ -12,6 +12,9 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(URL)
+    assert page.locator('#mupi-panel').is_hidden()
+    assert page.locator('#slider-x').is_visible()
+    page.locator('#view-mupi').click()
     assert page.locator('#mupi-enter').is_disabled()
     page.locator('#file').set_input_files({'name':'mupi.svg','mimeType':'image/svg+xml','buffer':SVG})
     page.wait_for_function("svg !== null")
