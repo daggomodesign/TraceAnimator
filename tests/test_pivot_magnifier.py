@@ -8,6 +8,7 @@ from pathlib import Path
 import json
 import os
 import shutil
+import base64
 import xml.etree.ElementTree as ET
 
 from playwright.sync_api import sync_playwright
@@ -42,20 +43,62 @@ def _handle_center(page):
     return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
 
 
-def _assert_lens_away_from_finger(page, x, y):
+def _lens_box(page):
     box = page.locator(MAGNIFIER).bounding_box()
     assert box is not None and box["width"] > 0 and box["height"] > 0, "lupa visível durante o gesto"
     viewport = page.evaluate("() => ({width: innerWidth, height: innerHeight})")
     assert box["x"] >= 0 and box["y"] >= 0
     assert box["x"] + box["width"] <= viewport["width"] + 1
     assert box["y"] + box["height"] <= viewport["height"] + 1
-    # The lens must not sit underneath the contact point (with a small safety margin).
-    overlaps_finger = (
-        box["x"] <= x + 12 and box["x"] + box["width"] >= x - 12
-        and box["y"] <= y + 12 and box["y"] + box["height"] >= y - 12
-    )
-    assert not overlaps_finger, ("lupa não pode ficar escondida pelo dedo", box, (x, y))
     return box
+
+
+def _assert_lens_fixed(page, original):
+    current = _lens_box(page)
+    assert all(abs(current[k] - original[k]) < 0.5 for k in ("x", "y", "width", "height")), (
+        "a lupa não pode mudar de posição nem tamanho durante o gesto", original, current
+    )
+
+
+def _assert_lens_center_transparent(page):
+    """The reticle must leave a real 8 CSS-pixel window onto the magnified art."""
+    frame = page.locator(".ta-pivot-loupe-frame")
+    cross = page.locator(".ta-pivot-loupe-cross")
+    assert frame.count() == 1 and cross.count() == 1
+    hidden = cross.evaluate("e => { const old=e.style.visibility; e.style.visibility='hidden'; return old; }")
+    try:
+        under = frame.screenshot()
+    finally:
+        cross.evaluate("(e, old) => { e.style.visibility=old; }", hidden)
+    over = frame.screenshot()
+    result = page.evaluate("""async ([under, over]) => {
+      const decode = async src => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + src;
+        await img.decode(); const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+        const ctx=c.getContext('2d',{willReadFrequently:true}); ctx.drawImage(img,0,0); return [c.width,c.height,ctx.getImageData(0,0,c.width,c.height).data];
+      };
+      const [a,b]=await Promise.all([decode(under),decode(over)]);
+      if(a[0]!==b[0]||a[1]!==b[1])return {ok:false,reason:'screenshot size changed'};
+      const dpr=a[0]/document.querySelector('.ta-pivot-loupe-frame').getBoundingClientRect().width;
+      const cx=Math.floor(a[0]/2),cy=Math.floor(a[1]/2),radius=Math.max(1,Math.floor(4*dpr));
+      const same=(x,y)=>{const i=(y*a[0]+x)*4;return a[2][i]===b[2][i]&&a[2][i+1]===b[2][i+1]&&a[2][i+2]===b[2][i+2]&&a[2][i+3]===b[2][i+3]};
+      let row=true,col=true; for(let n=-radius;n<radius;n++){row=row&&same(cx+n,cy);col=col&&same(cx,cy+n)}
+      return {ok:row&&col,row,col,dpr};
+    }""", [base64.b64encode(under).decode("ascii"), base64.b64encode(over).decode("ascii")])
+    assert result["ok"], ("retículo deve deixar o centro transparente por pelo menos 8 px", result)
+
+
+def _assert_pivot_marker_is_open_touch_target(page):
+    marker = page.locator("[data-ta-pivot-handle]")
+    result = marker.evaluate("""e => {
+      const circle=e.querySelector('circle'); if(!circle)return null;
+      const fill=getComputedStyle(circle).fill, rect=circle.getBoundingClientRect();
+      return {fill, width:rect.width, height:rect.height, extraShapes:[...e.querySelectorAll('path,rect,ellipse,line,polyline,polygon')].length};
+    }""")
+    assert result is not None, "marcador do pivô deve ser um círculo"
+    assert result["fill"] == "transparent" or result["fill"].endswith(", 0)"), result
+    assert result["extraShapes"] == 0, "marcador do pivô não deve desenhar uma cruz"
+    assert result["width"] >= 12 and result["height"] >= 12, ("alvo circular deve manter pelo menos 12 px", result)
 
 
 def _assert_lens_gone(page):
@@ -96,6 +139,7 @@ def test_touch_pivot_magnifier_tracks_drag_and_stays_out_of_saved_svg():
             page.wait_for_function("selected && document.querySelector('[data-ta-pivot-handle]')")
             baseline = _pivot(page)
             assert baseline and baseline["space"] == "immediate-parent-svg-user-units", baseline
+            _assert_pivot_marker_is_open_touch_target(page)
 
             # Real mouse input must continue to work without showing a touch loupe.
             mx, my = _handle_center(page)
@@ -132,8 +176,23 @@ def test_touch_pivot_magnifier_tracks_drag_and_stays_out_of_saved_svg():
             _touch(cdp, "touchStart", sx, sy)
             lens = page.locator(MAGNIFIER)
             lens.wait_for(state="visible")
-            _assert_lens_away_from_finger(page, sx, sy)
+            fixed_lens = _lens_box(page)
+            _assert_lens_fixed(page, fixed_lens)
+            _assert_lens_center_transparent(page)
             preview_at_start = lens.screenshot()
+
+            # Deliberately move the active finger through the center of the lens.
+            # Its initial position is chosen once and must not flip, jump, or follow.
+            lx, ly = fixed_lens["x"] + fixed_lens["width"] / 2, fixed_lens["y"] + fixed_lens["height"] / 2
+            _touch(cdp, "touchMove", lx, ly)
+            page.wait_for_function(
+                """start => {
+                  const p=TraceAnimatorPivot.get(selected);
+                  return Math.abs(p.x-start.x)>1 && Math.abs(p.y-start.y)>1;
+                }""",
+                arg=baseline,
+            )
+            _assert_lens_fixed(page, fixed_lens)
             _touch(cdp, "touchMove", ex, ey)
             page.wait_for_function(
                 """expected => {
@@ -145,11 +204,9 @@ def test_touch_pivot_magnifier_tracks_drag_and_stays_out_of_saved_svg():
             moved = _pivot(page)
             assert abs(moved["x"] - baseline["x"]) > 1
             assert abs(moved["y"] - baseline["y"]) > 1
-            # The live magnified view must react to the moving touch, not merely
-            # remain as a static decoration on screen.
             preview_during_move = lens.screenshot()
             assert preview_during_move != preview_at_start, "conteúdo da lupa deve atualizar durante o arrasto"
-            _assert_lens_away_from_finger(page, ex, ey)
+            _assert_lens_fixed(page, fixed_lens)
             _touch(cdp, "touchEnd")
             _assert_lens_gone(page)
 
@@ -168,12 +225,17 @@ def test_touch_pivot_magnifier_tracks_drag_and_stays_out_of_saved_svg():
             sx, sy = _handle_center(page)
             _touch(cdp, "touchStart", sx, sy)
             page.locator(MAGNIFIER).wait_for(state="visible")
-            _assert_lens_away_from_finger(page, sx, sy)
+            cancel_lens = _lens_box(page)
+            _assert_lens_center_transparent(page)
+            _touch(cdp, "touchMove", cancel_lens["x"] + cancel_lens["width"] / 2, cancel_lens["y"] + cancel_lens["height"] / 2)
+            _assert_lens_fixed(page, cancel_lens)
+            before_cancel = _pivot(page)
             _touch(cdp, "touchCancel")
             _assert_lens_gone(page)
             after_cancel = _pivot(page)
-            assert abs(after_cancel["x"] - baseline["x"]) < 1e-6
-            assert abs(after_cancel["y"] - baseline["y"]) < 1e-6
+            # Existing behavior keeps the last position when a gesture is interrupted.
+            assert abs(after_cancel["x"] - before_cancel["x"]) < 1e-6
+            assert abs(after_cancel["y"] - before_cancel["y"]) < 1e-6
 
             # Save and export while the overlay's DOM exists; it must remain external
             # to the SVG and must not leak into either serialized file format.
