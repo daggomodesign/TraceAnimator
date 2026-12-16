@@ -16,7 +16,7 @@ Em uma tela em pé, o editor é compacto para manter palco, linha do tempo e pro
 
 ## Gerar um único HTML offline
 
-Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
+Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/TraceAnimator.html`; para gerar a versão distribuível v0.13, use `python3 build_offline.py --output dist/TraceAnimator-v0.13.html`. A montagem usa somente a biblioteca padrão do Python e incorpora os estilos e scripts locais no HTML.
 
 ## Estrutura
 
@@ -46,4 +46,8 @@ Selecione uma forma ou grupo e arraste os controles de posição, rotação, esc
 
 ### Controle fino e pivô (v0.12)
 
-Os sliders usam faixas menores; toque em **Setas** na propriedade para ajustes de 0,1. Valores numéricos continuam opcionais. Selecione uma forma ou grupo e arraste o alvo amarelo no palco para alterar o pivô. As poses dos quadros existentes são compensadas para evitar saltos; entre quadros o movimento pode mudar. Ao ajustar o pivô entre quadros, um quadro é inserido no tempo atual para manter a pose. Guarde uma cópia do projeto antes de experimentar.
+Os sliders usam faixas menores e valores numéricos opcionais. Selecione uma forma ou grupo e arraste o alvo amarelo no palco para alterar o pivô. As poses dos quadros existentes são compensadas para evitar saltos; entre quadros o movimento pode mudar. Ao ajustar o pivô entre quadros, um quadro é inserido no tempo atual para manter a pose. Guarde uma cópia do projeto antes de experimentar.
+
+### Controles simplificados (v0.13)
+
+Os botões de ajuste por setas foram removidos. Permanecem os sliders de passo fino (0,1), a edição numérica opcional e o pivô editável, além dos controles Mouse touch para operação em telas sensíveis ao toque.
