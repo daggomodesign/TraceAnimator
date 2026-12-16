@@ -5,7 +5,7 @@ import re
 ROOT = Path(__file__).resolve().parent
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-styles = ("editor", "mouse-touch", "palco", "portrait", "objects", "compact-mobile")
+styles = ("editor", "mouse-touch", "palco", "portrait", "objects", "compact-mobile", "mupi")
 scripts = ("editor-01", "editor-02", "pivot-loupe", "editor-03", "editor-04", "editor-05", "personagem", "editor-06", "sliders") + (
     "mouse-touch",
     "palco",
@@ -13,6 +13,7 @@ scripts = ("editor-01", "editor-02", "pivot-loupe", "editor-03", "editor-04", "e
     "objects-model",
     "objects-ui",
     "gesture-recording",
+    "mupi",
 )
 
 
