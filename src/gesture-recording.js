@@ -8,11 +8,11 @@
  const host=document.createElement('section');
  host.id='ta-gesture-controls';
  host.setAttribute('aria-label','Gravação de gestos');
- host.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid #d8cde8;border-radius:12px;background:#f8f5fc';
- const button=document.createElement('button');button.type='button';button.id='ta-gesture-record';button.textContent='Gravar gesto';button.setAttribute('aria-pressed','false');button.style.cssText='min-height:42px;padding:8px 14px;font-weight:700';
+ host.style.cssText='display:flex;align-items:center;gap:6px;margin:3px 0;min-width:0';
+ const button=document.createElement('button');button.type='button';button.id='ta-gesture-record';button.textContent='Gravar gesto';button.setAttribute('aria-pressed','false');button.style.cssText='min-height:32px;padding:4px 9px;font-weight:700;white-space:nowrap';
  const note=document.createElement('span');note.id='ta-gesture-status';note.setAttribute('role','status');note.setAttribute('aria-live','polite');note.textContent='Selecione uma forma ou grupo; depois ative a gravação e arraste no palco.';
  const help=document.createElement('small');help.textContent='Arraste por toque ou mouse. O movimento é registrado a cada 0,1 s, até o fim da duração.';
- host.append(button,note,help);
+ help.hidden=true;host.append(button,note,help);
  const timeline=document.querySelector('.timeline');
  if(timeline)timeline.insertBefore(host,timeline.firstChild);
  function announce(text){note.textContent=text; if(typeof msg==='function')msg(text)}
@@ -31,6 +31,7 @@
   const track=selected,parent=track.outer.parentNode,ctm=parent?.getScreenCTM();if(!ctm)return;
   let inverse;try{inverse=ctm.inverse()}catch(_){return}
   const timeAt=clamp(Math.round(Number(time.value)*10)/10,0,Number(duration.value));
+  if(timeAt>=Number(duration.value)){e.preventDefault();e.stopImmediatePropagation();announce('Volte a linha do tempo antes do fim para gravar.');return}
   const baseline=track.frames.map(f=>({...f})),initial=interpolate(baseline,timeAt),p=coord(e,{inverse});
   drag={track,inverse,baseline,start:timeAt,started:performance.now(),first:p,last:p,initial,samples:[{t:timeAt,x:initial.x,y:initial.y}],changed:false,next:STEP,pointerId:e.pointerType==='touch'?e.pointerId:null};
   try{window.TraceAnimatorHistory?.begin?.('Gravar gesto')}catch(_){/* histórico é opcional */}
@@ -41,7 +42,7 @@
  }
  function elapsed(d=drag){return Math.max(0,(performance.now()-d.started)/1000)}
  function positionAt(t,d=drag){const dx=d.last.x-d.first.x,dy=d.last.y-d.first.y;return {x:d.initial.x+dx,y:d.initial.y+dy}}
- function renderPose(t){const d=drag;if(!d)return;const pose=interpolate(d.baseline,t),xy=positionAt(t);pose.x=xy.x;pose.y=xy.y;apply(d.track,pose);time.value=String(t);refresh();}
+ function renderPose(t){const d=drag;if(!d)return;const pose=interpolate(d.baseline,t),xy=positionAt(t);pose.x=xy.x;pose.y=xy.y;time.value=String(t);refresh();apply(d.track,pose);fields.forEach(f=>f.value=Number(pose[f.dataset.prop].toFixed(2)));pivotAPI.render();}
  function sample(){if(!drag)return;const d=drag,durationEnd=Number(duration.value),elapsedNow=elapsed();
   while(d.start+d.next<=Math.min(durationEnd,d.start+elapsedNow)+1e-8){const t=Number((d.start+d.next).toFixed(1)),xy=positionAt(t);if(t>d.start+1e-8)d.samples.push({t,x:xy.x,y:xy.y});d.next=Number((d.next+STEP).toFixed(1));}
   const now=clamp(d.start+elapsedNow,d.start,durationEnd);renderPose(now);
