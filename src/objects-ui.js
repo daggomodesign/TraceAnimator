@@ -46,6 +46,6 @@ $('#object-back').onclick=()=>runAction(()=>objectModel.order(active,false),'Obj
 $('#object-forward').onclick=()=>runAction(()=>objectModel.order(active,true),'Objeto movido para frente na ordem de desenho.','Ordenar objetos');
 $('#object-indent').onclick=()=>runAction(()=>objectModel.indent(active),'Objeto colocado dentro do grupo anterior.','Entrar no grupo');
 $('#object-outdent').onclick=()=>runAction(()=>objectModel.outdent(active),'Objeto retirado do grupo.','Sair do grupo');
-document.addEventListener('ta:selection',()=>{if(selected){active=selected.element;name.value=displayName(active);if(!panel.hidden)render()}});
+document.addEventListener('ta:selection',()=>{active=selected?.element||null;name.value=active?displayName(active):'';if(!panel.hidden)render()});
 new MutationObserver(()=>{active=null;marked.clear();name.value='';if(!panel.hidden)render()}).observe(stage,{childList:true});
 })();

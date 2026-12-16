@@ -30,6 +30,12 @@ with sync_playwright() as p:
     }''')
     snapshot=lambda:page.evaluate("[...tracks.values()].map(t=>({id:t.element.id,frames:JSON.parse(JSON.stringify(t.frames))})).sort((a,b)=>a.id.localeCompare(b.id))")
     before=snapshot()
+    # MUPI editing is gated until a property is explicitly chosen.
+    assert page.locator('#mupi-property-picker').is_enabled()
+    assert page.locator('#mupi-enter').is_disabled()
+    assert 'Escolha explicitamente' in page.locator('#mupi-classification').inner_text()
+    page.locator('[data-mupi-prop=x]').click()
+    assert page.locator('#mupi-enter').is_enabled()
     assert '2 trecho(s) constante(s) e 1 dinâmico(s)' in page.locator('#mupi-classification').inner_text()
     def export():
         with page.expect_download() as dl: page.locator('#export').click()
@@ -69,6 +75,20 @@ with sync_playwright() as p:
         assert {k:v for k,v in y.items() if k!='x'}=={k:v for k,v in x.items() if k!='x'}
     page.locator('#ta-undo').click(); assert snapshot()==before, (snapshot(), before, page.locator('#status').inner_text())
     page.locator('#ta-redo').click(); assert snapshot()==after
+    # Undo/redo restores the SVG and tracks, not the transient selection.
+    page.evaluate("choose({target:svg.querySelector('#moving'),stopPropagation(){}})")
+    assert page.locator('#mupi-enter').is_disabled()
+    # Bounded properties reject a delta that would push any frame out of range.
+    page.locator('[data-mupi-prop=opacity]').click()
+    page.locator('#mupi-enter').click()
+    opacity_before=snapshot()
+    page.locator('#mupi-number-toggle').click()
+    page.locator('#mupi-delta-number').fill('21')
+    assert page.locator('#mupi-apply').is_disabled()
+    assert 'Valor rejeitado' in page.locator('#mupi-preview-note').inner_text()
+    assert snapshot()==opacity_before
+    page.locator('#mupi-cancel').click()
+    assert snapshot()==opacity_before
     assert not errors, errors
     browser.close()
 print('PASS: MUPI constant/dynamic, mouse, touch, preview, cancel, export, commit and undo/redo')

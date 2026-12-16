@@ -18,6 +18,7 @@ with sync_playwright() as p:
     # A keyframe add is one operation, with functional redo.
     page.evaluate("choose({target:svg.querySelector('#sol'),stopPropagation(){}})")
     page.locator("#time").evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    page.locator('[data-select-property="x"]').click()
     page.locator("[data-number-for=number-x]").click()
     page.locator("#number-x").fill("35")
     page.locator("#add").click()
@@ -31,6 +32,7 @@ with sync_playwright() as p:
 
     # A real stage drag is a single transaction (not one entry per mousemove).
     page.evaluate("choose({target:svg.querySelector('#sol'),stopPropagation(){}})")
+    page.locator('[data-select-property="x"]').click()
     drag_before = page.evaluate("JSON.stringify(selected.frames)")
     box = page.locator("#sol").bounding_box()
     page.mouse.move(box["x"] + box["width"] * 0.82, box["y"] + box["height"] / 2)

@@ -30,7 +30,10 @@ with sync_playwright() as pw:
  assert page.locator('#keys button').count()==0
  with page.expect_download() as d:page.locator('#save-project').click()
  d.value.save_as('/tmp/test-pan-project.json');project=json.load(open('/tmp/test-pan-project.json'));assert not project['tracks'];assert 'ta-pan' not in project['svg']
- page.locator('#ta-reset-view').click();end=page.locator('#sol').bounding_box();assert abs(end['x']-before['x'])<1 and abs(end['y']-before['y'])<1
+ assert page.locator('#ta-reset-view').count()==0
+ # Reloading the SVG resets the temporary view offset without altering the art.
+ page.locator('#file').set_input_files([]);page.locator('#file').set_input_files(str(Path(__file__).parent/'fixture.svg'))
+ end=page.locator('#sol').bounding_box();assert abs(end['x']-before['x'])<1 and abs(end['y']-before['y'])<1
  assert not errors,errors
- print('PASS: arrastar palco com M e dois toques, arte e quadros inalterados, projeto salvo sem deslocamento, centralizar')
+ print('PASS: arrastar palco, preservar arte e quadros, salvar sem deslocamento e redefinir ao abrir SVG')
  browser.close()

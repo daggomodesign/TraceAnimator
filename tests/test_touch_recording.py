@@ -92,6 +92,7 @@ def test_touch_arms_pauses_resumes_records_stage_undo_and_auto_stops():
             )
             page.wait_for_function("document.querySelector('#status').textContent.includes('Desenho aberto')")
             page.evaluate("choose({target:svg.querySelector('#actor'),stopPropagation(){}})")
+            page.locator('[data-select-property="x"]').click()
             page.wait_for_function("selected && !document.querySelector('#slider-x').disabled")
 
             # Keep enough time for all manual gestures and a final automatic end.

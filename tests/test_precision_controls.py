@@ -33,6 +33,8 @@ with sync_playwright() as p:
         page.locator('#file').set_input_files({'name': 'precision.svg', 'mimeType': 'image/svg+xml', 'buffer': SVG})
         page.wait_for_function("svg && svg.querySelector('#shape')")
         page.locator('#shape').click(force=True)
+        page.wait_for_function("selected !== null")
+        page.locator('[data-select-property="x"]').click()
         page.wait_for_function("selected && !document.querySelector('#slider-x').disabled")
         assert not page.evaluate('document.documentElement.scrollWidth > window.innerWidth'), width
 
@@ -49,7 +51,7 @@ with sync_playwright() as p:
         number_x.fill('1200')
         assert float(number_x.input_value()) == 1200
         assert float(slider_x.get_attribute('max')) >= 1200
-        page.locator('[data-number-for="number-x"]').click()
+        page.locator('[data-number-for="number-x"]').evaluate('e => e.click()')
         assert number_x.is_hidden()
         assert page.evaluate('selected.frames.length') == before_frames
         assert not errors, errors

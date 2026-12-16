@@ -1,15 +1,58 @@
-#mupi-panel{margin-top:14px;padding:12px;border:1px solid var(--edge);border-radius:12px;background:#171923}#mupi-panel h3{font-size:15px;margin:0 0 7px;color:var(--accent)}#mupi-panel p{margin:7px 0;font-size:12px;line-height:1.45}.mupi-help,.mupi-selection{color:var(--muted)}.mupi-classification{padding:8px;border-radius:8px;background:#222431;color:var(--text)}.mupi-values{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;margin:9px 0;font-size:12px}.mupi-values output{font-variant-numeric:tabular-nums;font-weight:700}.mupi-enter{width:100%;min-height:42px;margin-top:4px}.mupi-enter[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}#mupi-editor{margin-top:10px}#mupi-editor[hidden]{display:none}#mupi-editor label{display:flex;justify-content:space-between;align-items:center;font-weight:600}#mupi-delta-range{width:100%;min-height:34px;touch-action:pan-y}.mupi-number-row{display:flex;justify-content:flex-end;align-items:center;gap:7px;min-height:38px}.mupi-number-row input{width:110px!important}.mupi-preview-note{padding:8px;border-left:3px solid var(--accent);background:#222431;color:var(--muted)}.mupi-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mupi-actions button{min-height:44px}.mupi-panel.is-active{border-color:#8f70df;box-shadow:0 0 0 1px #8f70df55}@media(max-width:700px){#mupi-panel{padding:11px}.mupi-actions button{min-height:48px}.mupi-number-row input{width:130px!important}}
-/* Properties remain the default view; MUPI is an optional separate view. */
+#mupi-panel{margin-top:14px;padding:12px;border:1px solid var(--edge);border-radius:12px;background:#171923}
+#mupi-panel h3{font-size:15px;margin:0 0 7px;color:var(--accent)}
+#mupi-panel p{margin:7px 0;font-size:12px;line-height:1.45}
+.mupi-help,.mupi-selection{color:var(--muted)}
+.mupi-property-picker{min-width:0;margin:9px 0;padding:8px;border:1px solid var(--edge);border-radius:9px}
+.mupi-property-picker legend{padding:0 5px;font-size:12px;font-weight:700;color:var(--text)}
+.mupi-property-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mupi-property-buttons button,.mupi-clear-property{min-width:0;min-height:42px;padding:6px;font-size:12px;touch-action:manipulation}
+.mupi-property-buttons button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700;background:#29243a}
+.mupi-property-picker:disabled button{opacity:.55}
+.mupi-clear-property{width:100%;margin-top:6px;min-height:36px}
+.mupi-classification{padding:8px;border-radius:8px;background:#222431;color:var(--text)}
+.mupi-values{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;margin:9px 0;font-size:12px}
+.mupi-values output{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.mupi-enter{width:100%;min-height:44px;margin-top:4px;touch-action:manipulation}
+.mupi-enter[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#mupi-editor{margin-top:10px}
+#mupi-editor[hidden]{display:none}
+#mupi-editor label{display:flex;justify-content:space-between;align-items:center;font-weight:600;gap:8px}
+#mupi-delta-range{width:100%;min-height:42px;touch-action:pan-y}
+.mupi-number-row{display:flex;justify-content:flex-end;align-items:center;gap:7px;min-height:42px}
+.mupi-number-row input{width:120px!important}
+.mupi-preview-note{padding:8px;border-left:3px solid var(--accent);background:#222431;color:var(--muted)}
+.mupi-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mupi-actions button{min-height:48px;touch-action:manipulation}
+.mupi-panel.is-active{border-color:#8f70df;box-shadow:0 0 0 1px #8f70df55}
+#mupi-panel button:disabled,#mupi-panel input:disabled{opacity:.5}
+@media(max-width:700px){
+ #mupi-panel{padding:11px}
+ .mupi-property-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .mupi-property-buttons button{min-height:44px}
+ .mupi-actions button{min-height:48px}
+ .mupi-number-row input{width:130px!important}
+}
+/* Properties remain the default view; MUPI is a separate tab. */
 .mupi-tabs{display:flex;gap:5px;margin:7px 0;flex:0 0 auto}
-.mupi-tabs button{flex:1;min-width:0;min-height:36px;padding:5px 7px;font-size:12px}
+.mupi-tabs button{flex:1;min-width:0;min-height:40px;padding:5px 7px;font-size:12px;touch-action:manipulation}
 .mupi-tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
-#mupi-panel[hidden],aside.panel .property-controls[hidden]{display:none!important}
+#mupi-panel[hidden],aside.panel .property-controls[hidden],.property-context[hidden]{display:none!important}
+/* Contextual MUPI shortcut belongs to the explicitly selected property only. */
+.property-context{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0;padding:4px 6px;border:1px solid #6e5b91;border-radius:7px;background:#211d2c;color:var(--muted);font-size:11px;line-height:1.2}
+.property-context-label{min-width:0}
+.property-mupi-open{min-height:40px;padding:5px 9px;border-color:#8f70df;color:var(--accent);font-weight:700;white-space:nowrap;touch-action:manipulation}
+.property-mupi-open:disabled{opacity:.5}
 @media(max-width:700px) and (orientation:portrait){
  aside.panel .mupi-tabs{margin:0;gap:4px}
- aside.panel .mupi-tabs button{min-height:29px;padding:3px 6px;font-size:11px}
- aside.panel #mupi-panel{flex:1 1 auto;min-height:0;margin:0;padding:7px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+ aside.panel .mupi-tabs button{min-height:36px;padding:4px 6px;font-size:12px}
+ aside.panel #mupi-panel{flex:1 1 auto;min-height:0;margin:0;padding:6px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
  aside.panel #mupi-panel h3{font-size:13px;margin:0 0 3px}
- aside.panel #mupi-panel p{font-size:11px;margin:4px 0;line-height:1.3}
- aside.panel #mupi-panel .mupi-values{margin:5px 0;gap:3px 8px}
- aside.panel #mupi-panel .mupi-enter{min-height:36px;margin:2px 0}
+ aside.panel #mupi-panel p{font-size:11px;margin:3px 0;line-height:1.25}
+ aside.panel #mupi-panel .mupi-property-picker{margin:4px 0;padding:5px}
+ aside.panel #mupi-panel .mupi-property-picker legend{font-size:11px}
+ aside.panel #mupi-panel .mupi-values{margin:3px 0;gap:3px 8px}
+ aside.panel #mupi-panel .mupi-classification{padding:6px}
+ aside.panel #mupi-panel .mupi-enter{min-height:42px;margin:2px 0}
+ aside.panel #mupi-panel #mupi-editor{margin-top:4px}
+ aside.panel #mupi-panel .mupi-preview-note{padding:6px}
 }

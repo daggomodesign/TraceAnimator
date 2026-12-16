@@ -23,6 +23,8 @@ with sync_playwright() as p:
    assert hittable,(width,name,'slider covered')
   page.locator('#view-mupi').click()
   assert page.locator('#mupi-panel').is_visible() and page.locator('.property-controls').is_hidden()
+  assert page.locator('#mupi-enter').is_disabled()
+  page.locator('[data-mupi-prop=x]').click()
   page.locator('#mupi-enter').click()
   slider=page.locator('#mupi-delta-range');slider.scroll_into_view_if_needed()
   slider.evaluate("e=>{e.value=25;e.dispatchEvent(new Event('input',{bubbles:true}))}")
@@ -33,6 +35,8 @@ with sync_playwright() as p:
   assert page.evaluate('selected.frames[0].x')==0
   page.locator('#view-mupi').click()
   assert page.locator('#mupi-editor').is_hidden(), 'mudança de aba precisa cancelar a prévia'
+  assert page.locator('#mupi-enter').is_disabled()
+  page.locator('[data-mupi-prop=x]').click()
   page.locator('#mupi-enter').click();page.locator('#mupi-delta-range').evaluate("e=>{e.value=25;e.dispatchEvent(new Event('input',{bubbles:true}))}")
   page.locator('#mupi-apply').click()
   assert page.evaluate('selected.frames[0].x')==25

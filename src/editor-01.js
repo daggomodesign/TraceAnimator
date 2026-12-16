@@ -39,7 +39,22 @@ const historyAPI=(()=>{
  function travel(to){if(transaction)commit();if(to<0||to>=states.length||to===cursor)return false;const prev=cursor;if(!restore(states[to])){disabledReason='Não foi possível restaurar um estado do histórico.';return false}cursor=to;updateButtons();msg((to<prev?'Desfeito: ':'Refeito: ')+(labels[to<prev?prev:to]||'alteração')+'.');return true}
  function undo(){return travel(cursor-1)}function redo(){return travel(cursor+1)}
  function perform(label,fn){const owns=!transaction;if(owns)begin(label);try{const result=fn();if(owns)commit();return result}catch(e){if(owns)cancel();throw e}}
+ // MUPI requires a guaranteed undo: never prune either side of this operation.
+ function performUndoable(label,fn){
+  if(transaction)throw Error('Finalize a edição em andamento antes de aplicar.');
+  const before=capture();
+  if(before===null||sizeOf(before)*2>MAX_BYTES)throw Error('O projeto é grande demais para garantir o desfazer desta operação.');
+  const result=fn(),after=capture();
+  if(after===null||sizeOf(before)+sizeOf(after)>MAX_BYTES)throw Error('O projeto é grande demais para garantir o desfazer desta operação.');
+  if(after===before)return result;
+  states.splice(cursor+1);labels.splice(cursor+1);
+  if(cursor<0||states[cursor]!==before){states.push(before);labels.push('');cursor=states.length-1}
+  states.push(after);labels.push(String(label||'Alteração'));cursor=states.length-1;
+  bytes=states.reduce((sum,state)=>sum+sizeOf(state),0);
+  while((states.length>MAX_STATES||bytes>MAX_BYTES)&&states.length>2){bytes-=sizeOf(states.shift());labels.shift();cursor--}
+  disabledReason='';updateButtons();return result;
+ }
  const controls=document.createElement('span');controls.className='ta-history-controls';const undoButton=document.createElement('button');undoButton.id='ta-undo';undoButton.type='button';undoButton.textContent='↶ Desfazer';undoButton.disabled=true;undoButton.onclick=undo;const redoButton=document.createElement('button');redoButton.id='ta-redo';redoButton.type='button';redoButton.textContent='↷ Refazer';redoButton.disabled=true;redoButton.onclick=redo;controls.append(undoButton,redoButton);$('#play').parentElement.prepend(controls);
- return {begin,commit,cancel,undo,redo,clear,perform,get canUndo(){return cursor>0},get canRedo(){return cursor>=0&&cursor<states.length-1},get limits(){return limits},get disabledReason(){return disabledReason}};
+ return {begin,commit,cancel,undo,redo,clear,perform,performUndoable,get canUndo(){return cursor>0},get canRedo(){return cursor>=0&&cursor<states.length-1},get limits(){return limits},get disabledReason(){return disabledReason}};
 })();
 window.TraceAnimatorHistory=historyAPI;

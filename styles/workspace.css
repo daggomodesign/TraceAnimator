@@ -1,0 +1,455 @@
+/* Espaço principal: palco e timeline permanecem juntos; sem trocar de painel. */
+:root{--dock-accent:#b494ff}
+main{max-width:1440px;grid-template-columns:minmax(0,1fr) 285px;gap:10px;padding:12px 16px}
+main>section.panel{display:flex;flex-direction:column;min-width:0;min-height:0}
+#stage{height:clamp(300px,52dvh,640px);min-height:240px;flex:0 0 auto}
+main>section>.status{flex:0 0 auto;margin:5px 0 0;min-height:18px}
+main>aside.panel{display:flex;flex-direction:column;gap:6px;min-width:0;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+main>aside.panel .property-controls{max-height:min(72dvh,760px)}
+
+#ta-dock-tabs{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto;margin:0 0 7px;padding:0}
+#ta-dock-tabs button{min-height:42px;padding:7px 12px;font-weight:700;touch-action:manipulation}
+#ta-dock-tabs #ta-timeline-toggle{min-width:150px;background:#292438;border-color:#51446c}
+#ta-dock-tabs #ta-timeline-toggle[aria-expanded="true"]{background:#40305e;border-color:var(--accent);color:#fff}
+#ta-dock-tabs #ta-stop-record{min-height:42px;background:#6b2434;border-color:#ae3d56;color:#fff}
+#ta-dock-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ta-dock-tabs button[hidden]{display:none!important}
+
+/* Current app data is a selected object's keyframe list, not layered tracks. */
+.timeline{display:block;flex:0 0 auto;min-width:0;margin:5px 0 0;padding:7px 8px 8px;border:1px solid var(--edge);border-radius:10px;background:#151720}
+.timeline .timehead{min-height:28px;gap:8px}
+.timeline .timehead strong{font-size:14px}
+.timeline .timehead label{white-space:nowrap;font-size:12px}
+.timeline .timehead input{width:58px;min-height:34px}
+.timeline>#time{display:block;width:100%;height:34px;min-height:34px;margin:2px 0;touch-action:pan-x}
+.timeline>.top{display:flex;flex-wrap:nowrap;gap:5px;margin:3px 0;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x}
+.timeline>.top>*{flex:0 0 auto;min-width:90px;min-height:40px;padding:5px 7px;font-size:12px;line-height:1.15;touch-action:manipulation}
+.timeline>.top #play{order:1}
+.timeline>.top #add{order:2}
+.timeline>.top #remove{order:3}
+.timeline>.top #ta-gesture-controls{order:4}
+.timeline>.top .ta-history-controls{order:5;flex:0 0 auto}
+.timeline .keynav{display:flex;align-items:center;gap:5px;min-width:0;height:38px;min-height:38px}
+.timeline .keynav>.keylist{display:flex;flex:1 1 auto;align-items:center;flex-wrap:nowrap;gap:5px;min-width:0;height:36px;min-height:36px;margin:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x}
+.timeline .keynav>button{flex:0 0 40px;width:40px;height:36px;min-width:40px;min-height:36px;padding:2px 5px;touch-action:manipulation}
+.timeline .key{flex:0 0 auto;min-height:30px;padding:5px 8px;white-space:nowrap}
+body.ta-timeline-expanded .timeline .keynav{height:auto;min-height:38px;align-items:stretch}
+body.ta-timeline-expanded .timeline .keynav>.keylist{height:auto;min-height:38px;max-height:196px;flex-wrap:wrap;align-content:flex-start;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+body.ta-timeline-expanded .timeline .keynav>button{align-self:flex-start}
+
+/* The object browser retains its existing canvas-focused mode. */
+body.objects-open main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:none;margin:0;padding:8px calc(min(390px,100vw - 16px) + 16px) 8px 8px}
+body.objects-open main>section.panel{display:flex;flex-direction:column;min-height:0}
+body.objects-open main>section>.top,body.objects-open main>section>.timeline,body.objects-open main>section>.status,body.objects-open main>section>#ta-dock-tabs,body.objects-open main>aside{display:none!important}
+body.objects-open #stage{height:calc(100dvh - 85px);min-height:40px;flex:1 1 auto}
+
+@media(max-width:700px){
+ main{display:flex;flex-direction:column;align-items:stretch;max-width:none;width:100%;min-height:0;margin:0;padding:6px;gap:6px}
+ main>section.panel{flex:0 0 auto;padding:7px;overflow:visible}
+ main>section>.top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 5px}
+ main>section>.top>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;padding:4px 3px;font-size:10px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+ #ta-dock-tabs{justify-content:stretch;margin-bottom:5px}
+ #ta-dock-tabs button{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 8px;font-size:12px}
+ #ta-dock-tabs #ta-timeline-toggle{min-width:0}
+ #stage{height:clamp(135px,30dvh,330px);min-height:135px;max-height:none}
+ main>aside.panel{flex:0 0 auto;width:100%;max-height:none;min-height:0;padding:8px;overflow:visible}
+ main>aside.panel .property-controls{max-height:min(62dvh,620px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .timeline{margin-top:4px;padding:6px}
+ .timeline .timehead{min-height:28px}
+ .timeline .timehead strong{font-size:12px}
+ .timeline .timehead label{font-size:11px}
+ .timeline .timehead input{min-height:34px}
+ .timeline>#time{height:36px;min-height:36px;margin:1px 0}
+ .timeline>.top{gap:4px;margin:3px 0}
+ .timeline>.top>*{min-height:40px;padding:4px 3px;font-size:11px}
+ .timeline .keynav{height:40px;min-height:40px;gap:4px}
+ .timeline .keynav>.keylist{height:38px;min-height:38px;gap:4px}
+ .timeline .keynav>button{flex-basis:40px;width:40px;height:38px;min-height:38px}
+ .timeline .key{min-height:32px;padding:5px 7px;font-size:11px}
+ body.ta-timeline-expanded .timeline .keynav>.keylist{max-height:min(24dvh,190px)}
+ body.objects-open main{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);padding:4px 4px calc(min(49dvh,330px) + 12px);gap:4px}
+ body.objects-open main>section.panel{padding:5px;min-height:0;overflow:hidden}
+ body.objects-open #stage{height:auto;min-height:30px;flex:1 1 0}
+}
+@media(max-width:700px) and (orientation:landscape){
+ body.objects-open main{padding:4px calc(min(49vw,390px) + 12px) 4px 4px}
+ body.objects-open #stage{height:auto;min-height:30px;flex:1 1 0}
+}
+@media(max-height:500px) and (orientation:landscape){
+ main{display:flex;flex-direction:row;align-items:stretch;max-width:none;min-height:0;padding:5px;gap:5px}
+ main>section.panel{flex:1 1 auto;min-width:0;min-height:0;padding:6px;overflow:auto}
+ main>aside.panel{flex:0 0 min(35vw,360px);max-height:calc(100dvh - 10px);padding:7px}
+ #ta-dock-tabs{margin-bottom:3px}
+ #ta-dock-tabs button{min-height:38px}
+ main>section>.top{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-bottom:4px}
+ main>section>.top>*{min-height:32px;padding:3px;font-size:10px}
+ #stage{height:clamp(90px,35dvh,260px);min-height:90px}
+ .timeline{margin-top:3px;padding:4px}
+ .timeline .timehead input{min-height:30px}
+ .timeline>#time{height:28px;min-height:28px}
+ .timeline>.top>*{min-height:34px;padding:3px;font-size:10px}
+ .timeline .keynav,.timeline .keynav>.keylist{height:30px;min-height:30px}
+ .timeline .keynav>button{height:30px;min-height:30px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body.objects-open main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:6px calc(min(390px,100vw - 16px) + 12px) 6px 6px}
+ body.objects-open #stage{height:calc(100dvh - 60px);min-height:40px}
+}
+
+/* Trilhas reais, roláveis, sem criar quadros ao visualizar. */
+#ta-tracks{margin-top:6px;border:1px solid var(--edge);border-radius:6px;overflow:hidden;background:#11131b}
+.ta-tracks-heading,.ta-track-row{display:grid;grid-template-columns:minmax(80px,28%) 1fr;align-items:center}
+.ta-tracks-heading{min-height:22px;padding:0 8px;color:#b8b4c3;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.ta-track-rows{height:96px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+body.ta-timeline-expanded .ta-track-rows{height:min(36dvh,280px)}
+.ta-track-row{min-height:44px;border-top:1px solid #30303a}
+.ta-track-row.is-selected{background:#302643}
+.ta-track-name{height:42px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;border-right:1px solid #3b3945;border-radius:0;background:transparent;padding:4px 8px;font-size:11px}
+.ta-track-lane{position:relative;height:42px;margin:0 16px;background-image:linear-gradient(90deg,#373642 1px,transparent 1px);background-size:25% 100%}
+.ta-track-key{position:absolute;top:0;width:32px;height:42px;min-width:0;border:0;padding:0;transform:translateX(-50%);background:transparent;z-index:2;touch-action:manipulation}
+.ta-track-key::after{content:'';display:block;width:9px;height:9px;margin:auto;transform:rotate(45deg);background:#c8aaff;border:1px solid #ece3ff}
+.ta-track-cursor{position:absolute;top:0;bottom:0;width:2px;background:#56d6f0;pointer-events:none;z-index:1}
+.ta-track-empty{margin:0;padding:12px;font-size:12px;color:#bbb}
+
+/* Mais espaço para a timeline sem reduzir o palco. */
+.timeline .timehead{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.timeline .timehead strong{flex:1 1 auto;min-width:0}
+.timeline .timehead #ta-dock-tabs{flex:0 0 auto;display:flex;gap:4px;margin:0;padding:0}
+.timeline .timehead #ta-dock-tabs button{flex:0 0 auto;min-width:0;min-height:38px;padding:5px 8px;white-space:nowrap;font-size:11px}
+.timeline .timehead #ta-dock-tabs #ta-timeline-toggle{min-width:0}
+.timeline .keynav:has(.keylist:empty){display:none}
+@media(max-width:700px) and (orientation:portrait){
+ main>section>.top{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;min-width:0;margin-bottom:5px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x}
+ main>section>.top>*{flex:0 0 auto;min-width:78px;max-width:110px;min-height:40px;padding:4px 7px;font-size:10px}
+ main>section>.top>#objects-open{order:-1}
+ .timeline .timehead strong{font-size:11px}
+ .timeline .timehead label{font-size:10px}
+ .timeline .timehead input{width:42px!important}
+ .timeline .timehead #ta-dock-tabs button{min-height:40px}
+ .ta-track-rows{height:132px}
+ body.ta-timeline-expanded .ta-track-rows{height:min(40dvh,300px)}
+}
+
+@media(max-width:340px) and (orientation:portrait){
+ .timeline .timehead strong{flex:1 1 90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .timeline .timehead #ta-dock-tabs #ta-timeline-toggle{width:44px;font-size:0}
+ .timeline .timehead #ta-timeline-toggle::after{content:'↕';font-size:18px}
+}
+
+/* O dock de propriedades precisa caber na tela, não depois dela. */
+@media(max-width:700px) and (orientation:portrait){
+ body:not(.objects-open) main{flex:1 1 0;min-height:0;overflow:hidden}
+ body:not(.objects-open) main>section.panel{flex:1 1 0;min-height:0;overflow:hidden}
+ body:not(.objects-open) #stage{height:auto;min-height:80px;flex:1 1 0}
+ body:not(.objects-open) main>aside.panel{flex:0 0 clamp(165px,27dvh,205px);height:clamp(165px,27dvh,205px);min-height:0;max-height:none;overflow:hidden}
+ body:not(.objects-open) main>aside.panel .property-controls{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto}
+ body:not(.objects-open) .timeline{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ body:not(.objects-open) .ta-track-rows{height:88px}
+ body.ta-timeline-expanded:not(.objects-open) .ta-track-rows{height:min(36dvh,240px)}
+}
+
+/* Mobile inspector: contextual property editor replaces the timeline only while open. */
+main>section>.top>#ta-properties-toggle,.ta-property-mobile-bar,.ta-property-mobile-picker,.ta-property-mobile-empty{display:none}
+@media(max-width:700px) and (orientation:portrait){
+ body:not(.objects-open) main>section>.top>#ta-properties-toggle{display:flex;order:-1;border-color:#806ba9;color:#ded1ff}
+ body:not(.objects-open) main>aside.panel{display:none!important}
+ body.ta-properties-open:not(.objects-open) main>section>.timeline{display:none!important}
+ body.ta-properties-open:not(.objects-open) main>aside.panel{display:flex!important;flex:0 0 clamp(235px,34dvh,270px);height:clamp(235px,34dvh,270px);padding:6px;gap:3px;overflow:hidden}
+ body.ta-properties-open:not(.objects-open) #ta-properties-toggle{background:#40305e;color:white}
+ aside.panel .ta-property-mobile-bar{display:flex;flex:0 0 auto;align-items:center;gap:5px;min-height:38px}
+ aside.panel .ta-property-mobile-bar button{min-height:38px;padding:5px 9px;font-size:11px}
+ aside.panel #ta-properties-stop{background:#6b2434;border-color:#ae3d56}
+ aside.panel #ta-properties-stop[hidden]{display:none}
+ aside.panel #ta-property-message{font-size:10px;color:#ffcb91}
+ aside.panel h2{padding-right:142px;min-height:16px}
+ aside.panel h2::before{content:''}
+ aside.panel>#ta-deselect-object{top:44px}
+ aside.panel:not(:has(#view-mupi[aria-pressed="true"])) .mupi-tabs{display:none}
+ aside.panel:has(#view-mupi[aria-pressed="true"]) .ta-property-mobile-picker{display:none}
+ aside.panel .ta-property-mobile-picker{display:flex;flex:0 0 auto;gap:4px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x}
+ aside.panel .ta-property-mobile-picker button{flex:0 0 auto;min-height:38px;padding:5px 9px;font-size:11px}
+ aside.panel .ta-property-mobile-picker button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:#302643}
+ aside.panel .ta-property-mobile-picker button:disabled{opacity:.5}
+ body.ta-properties-open:not(.objects-open) main>aside.panel .property-controls{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:0;overflow-y:auto}
+ aside.panel .ta-property-mobile-empty:not([hidden]){display:block;margin:6px 3px;font-size:12px;color:var(--muted)}
+ aside.panel .property-controls>.property-control:not(.property-active){display:none}
+ aside.panel .property-controls>.property-control.property-active{display:flex;flex:0 0 auto;min-height:0;height:auto;padding:4px 7px;gap:2px}
+ aside.panel .property-control .property-select{display:none}
+ aside.panel .property-control .property-context{margin:0;padding:2px 5px}
+ aside.panel .property-control .property-mupi-open{min-height:36px}
+ aside.panel .property-controls>.property-actions{order:2;flex:0 0 auto;min-height:32px}
+ aside.panel .property-controls>.property-actions #ta-clear-property{min-height:32px}
+}
+
+@media(max-width:700px) and (orientation:portrait){
+ aside.panel .property-control.property-active .property-head{display:none}
+}
+
+/* Compact toolbar and shared timeline controls inside the mobile inspector. */
+.ta-icon-action svg,#ta-properties-close svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ta-icon-action{gap:6px;align-items:center}
+.ta-icon-action svg{display:none}
+#ta-property-message:empty{display:none}
+@media(max-width:700px) and (orientation:portrait){
+ main>section>.top>.ta-icon-action{flex:0 0 42px;min-width:42px;max-width:42px;min-height:42px;padding:5px}
+ main>section>.top>.ta-icon-action svg{display:block}
+ main>section>.top>.ta-icon-action .ta-icon-label{display:none}
+ aside.panel .ta-property-mobile-bar{gap:4px;min-width:0}
+ aside.panel .ta-property-mobile-bar #ta-properties-close{display:grid;place-items:center;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:4px}
+ #ta-property-time-readout{flex:0 0 38px;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums;text-align:center}
+ aside.panel #ta-property-time{flex:1 1 0;min-width:45px;width:0;height:40px;margin:0;touch-action:pan-x}
+ .ta-property-duration{display:flex;align-items:center;gap:2px;flex:0 0 auto;font-size:11px;color:var(--muted)}
+ aside.panel .ta-property-duration input{width:48px;min-height:38px;padding:3px;font-size:12px;text-align:center}
+ #ta-property-message:not(:empty){display:block;flex:0 0 auto;line-height:1.2}
+}
+
+/* Timeline icons keep the text as an accessible fallback. */
+.timeline button::before,#ta-properties-stop::before{vertical-align:middle}
+#play::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%204v16l12-8L8%204Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%204v16l12-8L8%204Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#play[data-playing="true"]::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%204h3v16H7zM14%204h3v16h-3z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%204h3v16H7zM14%204h3v16h-3z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#add::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203%201%2010l7%207%207-7-7-7ZM18%2012v8m-4-4h8%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203%201%2010l7%207%207-7-7-7ZM18%2012v8m-4-4h8%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#remove::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203%201%2010l7%207%207-7-7-7Zm6%2013h8%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203%201%2010l7%207%207-7-7-7Zm6%2013h8%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-undo::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%206%204%2011l5%205M5%2011h8a6%206%200%200%201%206%206%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%206%204%2011l5%205M5%2011h8a6%206%200%200%201%206%206%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-redo::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m15%206%205%205-5%205m4-5h-8a6%206%200%200%200-6%206%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m15%206%205%205-5%205m4-5h-8a6%206%200%200%200-6%206%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-gesture-record::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204a8%208%200%201%200%200%2016%208%208%200%200%200%200-16Z%20M12%209a3%203%200%201%200%200%206%203%203%200%200%200%200-6Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204a8%208%200%201%200%200%2016%208%208%200%200%200%200-16Z%20M12%209a3%203%200%201%200%200%206%203%203%200%200%200%200-6Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-gesture-record[aria-pressed="true"]::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206h12v12H6z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206h12v12H6z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-timeline-toggle::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206-6%206%206M6%2015l6%206%206-6%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206-6%206%206M6%2015l6%206%206-6%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-timeline-toggle[aria-expanded="true"]::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%205%206%206%206-6M6%2019l6-6%206%206%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%205%206%206%206-6M6%2019l6-6%206%206%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-stop-record::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206h12v12H6z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206h12v12H6z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+#ta-properties-stop::before{content:"";display:inline-block;width:19px;height:19px;vertical-align:middle;margin-right:5px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206h12v12H6z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206h12v12H6z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat}
+
+/* Five percent smaller controls in the mobile inspector and timeline. */
+@media(max-width:700px){
+ .timeline .top>button:not([hidden]),#ta-timeline-toggle:not([hidden]),#ta-stop-record:not([hidden]){min-height:38px}
+ .timeline #time{height:34.2px;min-height:34.2px}
+ .ta-tracks-heading{min-height:20.9px;font-size:9.5px}
+ .ta-track-row{min-height:41.8px}
+ .ta-track-name,.ta-track-lane,.ta-track-key{height:39.9px}
+ .ta-track-key{width:30.4px}
+ .ta-track-name{font-size:10.45px}
+ aside.panel .ta-property-mobile-bar{min-height:36.1px}
+ aside.panel .ta-property-mobile-bar #ta-properties-close{flex-basis:38px;width:38px;min-width:38px;height:38px;min-height:38px}
+ aside.panel #ta-property-time{min-height:38px}
+ aside.panel .ta-property-duration input{min-height:36.1px}
+ aside.panel .ta-property-mobile-picker button{min-height:36.1px;font-size:10.45px;padding:4.75px 8.55px}
+ aside.panel .property-control .property-mupi-open{min-height:34.2px}
+ aside.panel .property-controls>.property-actions #ta-clear-property{min-height:30.4px}
+ .timeline :is(#play,#add,#remove,#ta-timeline-toggle,#ta-stop-record):not([hidden]),aside.panel #ta-properties-stop:not([hidden]){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:38px;min-width:38px;max-width:38px;height:38px;min-height:38px;padding:0;font-size:0;line-height:1;flex:0 0 38px}
+ .timeline :is(#ta-undo,#ta-redo,#ta-gesture-record):not([hidden]){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:30.4px;min-width:30.4px;max-width:30.4px;height:30.4px;min-height:30.4px;padding:0;font-size:0;line-height:1;flex:0 0 30.4px}
+ .timeline #ta-gesture-record:not([hidden]){min-height:30.4px!important;padding:0!important}
+ .timeline :is(#play,#add,#remove,#ta-undo,#ta-redo,#ta-gesture-record,#ta-timeline-toggle,#ta-stop-record)::before,aside.panel #ta-properties-stop::before{width:18px;height:18px;margin:0}
+ #ta-timeline-toggle::after{content:none!important}
+}
+
+@media(max-width:700px){
+ aside.panel .property-control .property-slider{height:34.2px;min-height:34.2px}
+ aside.panel .property-control .property-readout{min-height:26.6px}
+ aside.panel .property-control .number-toggle{min-height:28.5px;font-size:9.5px}
+}
+
+
+/* Mobile polish: stable, non-overlapping timeline header and touch-first toolbar. */
+@media (max-width:700px) and (orientation:portrait){
+  header{min-height:38px;padding:4px 8px;gap:6px}
+  header h1{font-size:15px;flex:0 0 auto}
+  header #ta-mouse-toggle{min-width:0;min-height:30px;padding:4px 7px;font-size:10px;line-height:1.1;white-space:nowrap}
+
+  body:not(.objects-open) main{padding:4px;gap:4px}
+  body:not(.objects-open) main>section.panel{padding:6px;gap:0}
+  body:not(.objects-open) main>section>.top{
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-flow:row;
+    gap:3px;margin:0 0 4px;overflow:visible;touch-action:auto
+  }
+  body:not(.objects-open) main>section>.top>*{
+    min-width:0;max-width:none;width:100%;height:38px;min-height:38px;padding:4px;
+    border-radius:8px;font-size:0;line-height:1;overflow:hidden
+  }
+  body:not(.objects-open) main>section>.top>.ta-icon-action{flex:auto;min-width:0;max-width:none;min-height:38px;padding:4px}
+  body:not(.objects-open) main>section>.top>.ta-icon-action svg{display:block;width:19px;height:19px}
+  body:not(.objects-open) main>section>.top>.ta-icon-action .ta-icon-label{display:none}
+  body:not(.objects-open) #stage{height:auto;min-height:80px;max-height:none;flex:1 1 0;min-width:0}
+  body:not(.objects-open) main>section>.status{flex:0 0 auto;min-height:15px;max-height:16px;margin:3px 0 0;font-size:10px;line-height:14px}
+
+  body:not(.objects-open) .timeline{flex:0 0 auto;min-height:0;margin-top:4px;padding:6px 7px 7px;overflow:visible}
+  body:not(.objects-open) .timeline .timehead{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title duration" "actions actions";
+    align-items:center;gap:4px 7px;min-height:0
+  }
+  body:not(.objects-open) .timeline .timehead>strong{grid-area:title;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.2}
+  body:not(.objects-open) .timeline .timehead>label{grid-area:duration;display:flex;align-items:center;gap:3px;min-height:32px;font-size:10px;white-space:nowrap}
+  body:not(.objects-open) .timeline .timehead>label input{width:44px!important;height:32px;min-height:32px;padding:3px;text-align:center;font-size:12px}
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs{grid-area:actions;display:flex;justify-content:flex-end;align-items:center;gap:6px;width:100%;margin:0;padding:0}
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs button:not([hidden]){
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;
+    width:42px;min-width:42px;max-width:42px;height:42px;min-height:42px;padding:0;
+    border-radius:9px;font-size:0;line-height:1
+  }
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs #ta-stop-record:not([hidden]){flex-basis:48px;width:48px;min-width:48px;max-width:48px;background:#76283a;border-color:#c44a61;color:#fff}
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs button::before{width:20px;height:20px;margin:0}
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs #ta-timeline-toggle::after{content:none!important}
+  body:not(.objects-open) .timeline>#time{height:34px;min-height:34px;margin:2px 0;touch-action:pan-x}
+  body:not(.objects-open) .timeline>.top{display:flex;flex-wrap:nowrap;gap:4px;margin:3px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x}
+  body:not(.objects-open) .timeline>.top>*{flex:0 0 auto;min-height:40px}
+  body:not(.objects-open) .timeline .keynav{height:38px;min-height:38px;gap:4px}
+  body:not(.objects-open) .timeline .keynav>.keylist{height:36px;min-height:36px;gap:4px}
+  body:not(.objects-open) .timeline .keynav>button{flex-basis:38px;width:38px;height:38px;min-width:38px;min-height:38px}
+  body:not(.objects-open) .timeline .key{min-height:32px;padding:5px 7px;font-size:11px}
+  body:not(.objects-open) .ta-track-rows{height:60px;overscroll-behavior:contain}
+  body.ta-timeline-expanded:not(.objects-open) .ta-track-rows{height:min(34dvh,240px)}
+  body.ta-timeline-expanded:not(.objects-open) .timeline .keynav>.keylist{max-height:min(20dvh,160px)}
+
+  /* Hide button text visually, never its accessible name; the recording stop stays a large target. */
+  body:not(.objects-open) .timeline :is(#play,#add,#remove,#ta-undo,#ta-redo,#ta-gesture-record):not([hidden]){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    width:40px;min-width:40px;max-width:40px;height:40px;min-height:40px;
+    flex:0 0 40px;padding:0;font-size:0;line-height:1
+  }
+  body:not(.objects-open) .timeline :is(#ta-undo,#ta-redo):not([hidden]){width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;flex-basis:36px}
+  body:not(.objects-open) .timeline :is(#play,#add,#remove,#ta-undo,#ta-redo,#ta-gesture-record)::before{width:19px;height:19px;margin:0}
+  body:not(.objects-open) #ta-gesture-controls{flex:0 0 40px;width:40px;min-width:40px;min-height:40px!important;margin:0!important}
+  body:not(.objects-open) #ta-gesture-controls button{width:40px;height:40px;min-height:40px;padding:0!important;border-radius:9px}
+  body:not(.objects-open) #ta-gesture-record::before{
+    content:"";display:inline-block;width:19px;height:19px;margin:0;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='black'/%3E%3C/svg%3E") center/contain no-repeat
+  }
+  body:not(.objects-open) #ta-gesture-record[aria-pressed="true"]{background:#76283a;border-color:#c44a61;color:#fff}
+  body:not(.objects-open) #ta-gesture-record[aria-pressed="true"]::before{
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='1' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='1' fill='black'/%3E%3C/svg%3E") center/contain no-repeat
+  }
+  body:not(.objects-open) .timeline .top button:focus-visible,body:not(.objects-open) #ta-dock-tabs button:focus-visible,
+  body:not(.objects-open) main>.panel button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;z-index:2}
+
+  /* The contextual inspector and MUPI remain independently scrollable and retain full-size sliders. */
+  body.ta-properties-open:not(.objects-open) main>aside.panel{flex:0 0 clamp(228px,35dvh,260px);height:clamp(228px,35dvh,260px);padding:6px;gap:3px}
+  body.ta-properties-open:not(.objects-open) main>section>.top{flex:0 0 auto}
+  body.ta-properties-open:not(.objects-open) main>aside.panel .property-controls{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  body.ta-properties-open:not(.objects-open) aside.panel .property-control .property-slider{min-height:38px;height:38px}
+  body.ta-properties-open:not(.objects-open) aside.panel .ta-property-mobile-picker button{min-height:38px}
+}
+
+@media (max-width:340px) and (orientation:portrait){
+  body:not(.objects-open) .timeline .timehead>strong{font-size:10px}
+  body:not(.objects-open) .timeline .timehead>label{font-size:9px}
+  body:not(.objects-open) .timeline .timehead>label input{width:40px!important}
+  body:not(.objects-open) main>section>.top{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+  body:not(.objects-open) main>section>.top>*{height:36px;min-height:36px;padding:3px}
+  body:not(.objects-open) main>section>.top>.ta-icon-action{min-height:36px;padding:3px}
+}
+
+/* Timeline mobile: cabeçalho, navegação e faixas em blocos previsíveis. */
+@media (max-width:700px) and (orientation:portrait){
+  body:not(.objects-open) .timeline{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    padding:6px 7px 7px;
+    border-radius:10px;
+  }
+  body:not(.objects-open) .timeline .timehead{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title duration" "actions actions";
+    gap:4px 7px;
+    align-items:center;
+  }
+  body:not(.objects-open) .timeline .timehead>strong{
+    grid-area:title;
+    min-width:0;
+    font-size:12px;
+  }
+  body:not(.objects-open) .timeline .timehead>label{
+    grid-area:duration;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    min-height:32px;
+    font-size:11px;
+  }
+  body:not(.objects-open) .timeline .timehead>label input{
+    width:48px!important;
+    min-height:32px;
+    text-align:center;
+  }
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs{
+    grid-area:actions;
+    display:flex;
+    justify-content:flex-end;
+    gap:6px;
+    width:100%;
+  }
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs button:not([hidden]){
+    min-width:42px;
+    min-height:42px;
+    border-radius:9px;
+  }
+  body:not(.objects-open) .timeline>#time{
+    width:100%;
+    height:34px;
+    min-height:34px;
+    margin:2px 0;
+    touch-action:pan-x;
+  }
+  body:not(.objects-open) .timeline>.top{
+    gap:4px;
+    margin:3px 0;
+    padding:0;
+    scrollbar-width:thin;
+  }
+  body:not(.objects-open) .timeline>.top>*{
+    min-height:40px;
+    border-radius:9px;
+  }
+  body:not(.objects-open) .timeline .keynav{
+    min-height:44px;
+    height:44px;
+    gap:6px;
+  }
+  body:not(.objects-open) .timeline .keynav>.keylist{
+    height:42px;
+    min-height:42px;
+    gap:6px;
+  }
+  body:not(.objects-open) .timeline .keynav>button{
+    flex-basis:42px;
+    width:42px;
+    height:42px;
+    min-width:42px;
+    min-height:42px;
+  }
+  body:not(.objects-open) .timeline .key{
+    min-height:38px;
+    padding:7px 9px;
+    font-size:12px;
+  }
+  body:not(.objects-open) #ta-tracks{
+    margin-top:0;
+  }
+  body:not(.objects-open) .ta-tracks-heading,
+  body:not(.objects-open) .ta-track-row{
+    grid-template-columns:minmax(76px,34%) minmax(0,1fr);
+  }
+  body:not(.objects-open) .ta-track-rows{
+    height:60px;
+  }
+  body.ta-timeline-expanded:not(.objects-open) .ta-track-rows{
+    height:min(34dvh,240px);
+  }
+  body.ta-timeline-expanded:not(.objects-open) .timeline .keynav>.keylist{
+    max-height:min(20dvh,160px);
+  }
+}
+
+@media (max-width:340px) and (orientation:portrait){
+  body:not(.objects-open) .timeline{padding:6px}
+  body:not(.objects-open) .timeline .timehead{gap:4px 5px}
+  body:not(.objects-open) .timeline .timehead>label{font-size:10px}
+  body:not(.objects-open) .timeline .timehead>label input{width:44px!important}
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs{gap:4px}
+  body:not(.objects-open) .timeline .timehead>#ta-dock-tabs button:not([hidden]){
+    min-width:42px;
+    min-height:42px;
+  }
+}

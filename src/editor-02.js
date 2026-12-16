@@ -6,12 +6,14 @@ stage.addEventListener('mousedown',e=>{
  const target=e.target;if(target?.closest?.('[data-ta-pivot-handle]'))return;let el=target?.nodeType===1&&target.localName==='g'?target:target?.closest('path,rect,circle,ellipse,line,polyline,polygon,text,use');
  if(selected?.element?.localName==='g'&&selected.element.contains(target))el=selected.element;
  if(!el||!trackable.has(el.localName)||!svg.contains(el)||el.getAttribute('data-trace-wrapper')==='1'||el.closest('defs,clipPath,mask,pattern,marker'))return;
- choose({target:el,stopPropagation(){}});if(!selected||selected.element!==el)return;
+ if(selected?.element!==el){choose({target:el,stopPropagation(){}});return}
+ const axis=window.TracePropertySelection?.selected();
+ if(axis!=='x'&&axis!=='y')return;
  const track=selected,parent=track.outer.parentNode,ctm=parent.getScreenCTM();if(!ctm)return;
  let inverse;try{inverse=ctm.inverse()}catch(_){return}
  const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
  const t=Math.round(Number(time.value)*10)/10;
- dragState={track,inverse,start:p.matrixTransform(inverse),clientX:e.clientX,clientY:e.clientY,initial:at(track,t),t,moved:false};historyAPI.begin('Arrastar objeto');
+ dragState={track,axis,inverse,start:p.matrixTransform(inverse),clientX:e.clientX,clientY:e.clientY,initial:at(track,t),t,moved:false};historyAPI.begin('Arrastar objeto');
  stop();e.preventDefault();
 });
 document.addEventListener('mousemove',e=>{
@@ -19,7 +21,7 @@ document.addEventListener('mousemove',e=>{
  if(!(e.buttons&1))return;
  const d=dragState,p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
  if(!d.moved&&Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)<3)return;
- d.moved=true;const pos=p.matrixTransform(d.inverse),v={...d.initial,x:d.initial.x+pos.x-d.start.x,y:d.initial.y+pos.y-d.start.y};
+ d.moved=true;const pos=p.matrixTransform(d.inverse),v={...d.initial};v[d.axis]=d.initial[d.axis]+pos[d.axis]-d.start[d.axis];
  d.value=v;apply(d.track,v);fields.forEach(f=>f.value=Number(v[f.dataset.prop].toFixed(2)));pivotAPI.render();
 });
 document.addEventListener('mouseup',e=>{
@@ -30,3 +32,26 @@ document.addEventListener('mouseup',e=>{
  d.track.frames.sort((a,b)=>a.t-b.t);historyAPI.commit();refresh();msg('Posição salva no quadro de '+d.t.toFixed(1).replace('.',',')+' s.');
 });
 const at = function at(track,t){const f=track.frames;if(t<=f[0].t)return {...f[0]};if(t>=f[f.length-1].t)return {...f[f.length-1]};let i=1;while(f[i].t<t)i++;let a=f[i-1],b=f[i],p=(t-a.t)/(b.t-a.t),v={};props.forEach(k=>v[k]=a[k]+(b[k]-a[k])*p);return v};
+
+
+// Explicit, non-canvas deselection keeps the animation track and frames intact.
+const deselectObjectButton=document.createElement('button');
+deselectObjectButton.type='button';deselectObjectButton.id='ta-deselect-object';
+deselectObjectButton.textContent='Desselecionar objeto';
+deselectObjectButton.setAttribute('aria-label','Desselecionar objeto sem apagar sua animação');
+$('#selection').insertAdjacentElement('afterend',deselectObjectButton);
+deselectObjectButton.addEventListener('click',()=>{
+ if(!selected)return;
+ stop();
+ if(dragState){dragState=null;historyAPI.cancel();}
+ selected.element.classList.remove('selected');
+ selected=null;
+ $('#selection').textContent='Nenhuma forma selecionada';
+ renderKeys();
+ // The established selection signal cancels live gesture recording and MUPI
+ // preview listeners, and resets property selection without touching tracks.
+ document.dispatchEvent(new Event('ta:selection'));
+ refresh();
+ pivotAPI.render();
+ msg('Objeto desselecionado. A animação e os quadros foram mantidos.');
+});

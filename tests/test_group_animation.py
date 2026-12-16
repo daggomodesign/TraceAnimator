@@ -25,23 +25,31 @@ with sync_playwright() as p:
     page.locator('#file').set_input_files({'name': 'nested.svg', 'mimeType': 'image/svg+xml', 'buffer': source.encode()})
     page.wait_for_function("document.querySelector('#status').textContent.includes('Desenho aberto')")
 
+    def set_property(prop, value):
+        # Selection is explicit and only one property can be edited at a time.
+        page.locator(f'[data-select-property={prop}]').click()
+        page.locator(f'#slider-{prop}').evaluate(
+            '(e,v)=>{e.value=String(v);e.dispatchEvent(new Event("input",{bubbles:true}))}',
+            value,
+        )
+
     # Existing leaf animation remains independent; then animate both nested groups.
     page.locator('#leaf').click()
     page.locator('#time').evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}))}")
-    page.locator('[data-prop=x]').fill('12')
-    page.locator('[data-prop=rotation]').fill('15')
+    set_property('x', 12)
+    set_property('rotation', 15)
     page.locator('#add').click()
 
     page.evaluate("choose({target:svg.querySelector('#child'),stopPropagation(){}})")
-    page.locator('[data-prop=x]').fill('23')
-    page.locator('[data-prop=y]').fill('7')
-    page.locator('[data-prop=rotation]').fill('30')
+    set_property('x', 23)
+    set_property('y', 7)
+    set_property('rotation', 30)
     page.locator('#add').click()
 
     page.evaluate("choose({target:svg.querySelector('#parent'),stopPropagation(){}})")
-    page.locator('[data-prop=x]').fill('41')
-    page.locator('[data-prop=y]').fill('-6')
-    page.locator('[data-prop=rotation]').fill('45')
+    set_property('x', 41)
+    set_property('y', -6)
+    set_property('rotation', 45)
     page.locator('#add').click()
 
     state = page.evaluate("""() => {
