@@ -350,8 +350,9 @@ main>section>.top>#ta-properties-toggle,.ta-property-mobile-bar,.ta-property-mob
   }
   body:not(.objects-open) .timeline .timehead{
     display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"title duration" "actions actions";
+    /* Keep the expansion action beside the duration, never on its own row. */
+    grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-areas:"title duration actions";
     gap:4px 7px;
     align-items:center;
   }

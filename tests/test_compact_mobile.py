@@ -42,10 +42,15 @@ def test_mobile_workspace_controls_and_state_layouts(tmp_path):
                 assert label.is_visible() and box["height"] >= 36
                 assert box["x"] + box["width"] <= width + 1, box
 
-            # Duration and timeline actions occupy separate rows, never collide.
+            # Expansion shares the header row without overlapping duration or title.
+            title = page.locator(".timehead>strong").bounding_box()
             duration = page.locator(".timehead>label").bounding_box()
             dock = page.locator("#ta-dock-tabs").bounding_box()
+            toggle = page.locator("#ta-timeline-toggle").bounding_box()
+            assert not rects_overlap(title, duration), (width, title, duration)
             assert not rects_overlap(duration, dock), (width, duration, dock)
+            assert abs((duration['y'] + duration['height'] / 2) - (dock['y'] + dock['height'] / 2)) <= 1, (width, duration, dock)
+            assert toggle['width'] >= 42 and toggle['height'] >= 42, toggle
             assert page.locator("#ta-timeline-toggle").get_attribute("aria-label") == "Expandir linha do tempo"
             assert page.locator("#play").get_attribute("aria-label") == "Reproduzir animação"
 
@@ -69,6 +74,10 @@ def test_mobile_workspace_controls_and_state_layouts(tmp_path):
             toggle_box = page.locator("#ta-timeline-toggle").bounding_box()
             assert stop_box["width"] >= 44 and stop_box["height"] >= 40
             assert not rects_overlap(stop_box, toggle_box), (width, stop_box, toggle_box)
+            recording_duration = page.locator(".timehead>label").bounding_box()
+            recording_dock = page.locator("#ta-dock-tabs").bounding_box()
+            assert not rects_overlap(recording_duration, recording_dock), (width, recording_duration, recording_dock)
+            assert abs((recording_duration['y'] + recording_duration['height'] / 2) - (recording_dock['y'] + recording_dock['height'] / 2)) <= 1
             page.screenshot(path=tmp_path / f"{width}x{height}-recording.png")
             page.locator("#ta-properties-toggle").click()
             property_stop = page.locator("#ta-properties-stop")
