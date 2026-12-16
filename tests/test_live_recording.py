@@ -37,6 +37,25 @@ def set_slider(page, name, value):
     )
 
 
+def gesture_slider(page, name, value, pointer_id):
+    page.locator(f"#slider-{name}").evaluate(
+        """async (e,{value,id})=>{
+            const r=e.getBoundingClientRect(), x=r.left+r.width*.35, y=r.top+r.height/2;
+            const event=(type,clientX)=>new PointerEvent(type,{bubbles:true,
+                pointerId:id,pointerType:'mouse',isPrimary:true,button:0,buttons:1,
+                clientX,clientY:y});
+            e.dispatchEvent(event('pointerdown',x));
+            document.dispatchEvent(event('pointermove',x+4));
+            await new Promise(resolve=>setTimeout(resolve,250));
+            e.value=String(value);
+            e.dispatchEvent(new Event('input',{bubbles:true}));
+            await new Promise(resolve=>setTimeout(resolve,150));
+            document.dispatchEvent(event('pointerup',x+4));
+        }""",
+        {"value": value, "id": pointer_id},
+    )
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("chromium-browser"),
@@ -74,30 +93,24 @@ with sync_playwright() as p:
     baseline = page.evaluate("selected.frames.map(f=>({...f}))")
     assert any(frame["t"] == 2 for frame in baseline), baseline
     set_time(page, 0.4)
-    other_start = page.evaluate(
-        "tracks.get(svg.querySelector('#other')).outer.getAttribute('transform')"
+    other_baseline = page.evaluate(
+        "tracks.get(svg.querySelector('#other')).frames.map(f=>({...f}))"
     )
 
-    # Starting live recording must also start playback; no stage/object gesture
-    # is sent anywhere in this test.
+    # Arm recording, then make two distinct slider gestures. Each gesture must
+    # start with pointerdown/move, emit input while active, and end with pointerup.
     page.locator("#ta-gesture-record").click()
-    page.wait_for_function("Number(document.querySelector('#time').value) > 0.65", timeout=3000)
-    moving_time = float(page.locator("#time").input_value())
-    assert moving_time > 0.65, moving_time
-    other_moving = page.evaluate(
-        "tracks.get(svg.querySelector('#other')).outer.getAttribute('transform')"
-    )
-    assert other_moving != other_start, (other_start, other_moving)
-
-    # Change two properties at distinct moments during playback. Other actor
-    # properties are intentionally left to their existing interpolated values.
-    set_slider(page, "x", 112)
-    page.wait_for_timeout(220)
-    set_slider(page, "rotation", 72)
-    page.wait_for_timeout(220)
+    assert page.locator("#ta-gesture-record").get_attribute("aria-pressed") == "true"
+    assert float(page.locator("#time").input_value()) == 0.4
+    gesture_slider(page, "x", 112, 1)
+    gesture_slider(page, "rotation", 72, 2)
     page.locator("#ta-gesture-record").click()
 
     recorded = page.evaluate("selected.frames.map(f=>({...f}))")
+    other_after = page.evaluate(
+        "tracks.get(svg.querySelector('#other')).frames.map(f=>({...f}))"
+    )
+    assert other_after == other_baseline, {"before": other_baseline, "after": other_after}
     assert recorded != baseline, {"before": baseline, "after": recorded}
     captured = [frame for frame in recorded if 0.4 < frame["t"] < 1.5]
     assert captured, recorded
