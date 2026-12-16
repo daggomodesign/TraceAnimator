@@ -12,9 +12,9 @@
  const button=document.createElement('button');button.type='button';button.id='ta-gesture-record';button.textContent='Gravar gesto';button.setAttribute('aria-pressed','false');button.style.cssText='min-height:32px;padding:4px 9px;font-weight:700;white-space:nowrap';
  const note=document.createElement('span');note.id='ta-gesture-status';note.setAttribute('role','status');note.setAttribute('aria-live','polite');note.textContent='Selecione uma forma ou grupo; depois ative a gravação e arraste no palco.';
  const help=document.createElement('small');help.textContent='Arraste por toque ou mouse. O movimento é registrado a cada 0,1 s, até o fim da duração.';
- help.hidden=true;host.append(button,note,help);
+ help.hidden=true;note.hidden=true;host.append(button,note,help);
  const timeline=document.querySelector('.timeline');
- if(timeline)timeline.insertBefore(host,timeline.firstChild);
+ if(timeline)timeline.querySelector('.top').append(host);
  function announce(text){note.textContent=text; if(typeof msg==='function')msg(text)}
  function setArmed(value){armed=!!value;button.setAttribute('aria-pressed',String(armed));button.textContent=armed?'Parar gravação':'Gravar gesto';if(!armed&&!drag)announce('Gravação desligada. Selecione uma forma ou grupo para continuar.')}
  function coord(e,d){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(d.inverse)}
