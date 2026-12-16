@@ -12,12 +12,15 @@ timeline.id='timeline';
 transport.classList.remove('top');
 transport.classList.add('ta-transport-bar');
 const timeSlider=timeline.querySelector('#time');
-const status=workspace.querySelector(':scope > .status');
+const clock=document.getElementById('clock');
+const timeRow=document.createElement('div');timeRow.className='ta-time-row';
 timeSlider?.classList.add('ta-timeline-scrubber');
-// One shared transport: canvas, primary time scrubber, then the original buttons.
+if(clock)timeRow.append(clock);
+if(timeSlider)timeRow.append(timeSlider);
+// Keep the clock, scrubber and original controls together on every tab.
 function placeTransport(){
- if(timeSlider&&timeSlider.previousElementSibling!==stage)stage.insertAdjacentElement('afterend',timeSlider);
- if(timeSlider&&timeSlider.nextElementSibling!==transport)timeSlider.insertAdjacentElement('afterend',transport);
+ if(timeRow.previousElementSibling!==stage)stage.insertAdjacentElement('afterend',timeRow);
+ if(timeRow.nextElementSibling!==transport)timeRow.insertAdjacentElement('afterend',transport);
 }
 placeTransport();
 new MutationObserver(placeTransport).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -61,23 +64,14 @@ propertyToggle.textContent='Propriedades';propertyToggle.setAttribute('aria-cont
 propertyToggle.setAttribute('aria-expanded','false');
 workspace.querySelector(':scope > .top')?.append(propertyToggle);
 const propertyBar=document.createElement('div');propertyBar.className='ta-property-mobile-bar';
-propertyBar.innerHTML=`<button type="button" id="ta-properties-close" aria-label="Voltar à linha do tempo" title="Voltar à linha do tempo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 2 12l7 7M3 12h12M15 6h6M15 12h6M15 18h6"/></svg></button><button type="button" id="ta-properties-stop" hidden>Parar gravação</button><label class="ta-property-duration" title="Duração total"><span aria-hidden="true">/</span><input id="ta-property-duration" type="number" min="0.1" max="60" step="0.1" aria-label="Duração total em segundos"><span aria-hidden="true">s</span></label>`;
+propertyBar.innerHTML=`<button type="button" id="ta-properties-close" aria-label="Voltar à linha do tempo" title="Voltar à linha do tempo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 2 12l7 7M3 12h12M15 6h6M15 12h6M15 18h6"/></svg></button><button type="button" id="ta-properties-stop" hidden>Parar gravação</button>`;
 aside.prepend(propertyBar);
 const propertyMessage=document.createElement('span');propertyMessage.id='ta-property-message';propertyMessage.setAttribute('role','status');
 propertyBar.insertAdjacentElement('afterend',propertyMessage);
-const propertyDuration=propertyBar.querySelector('#ta-property-duration');
-const durationOriginal=document.getElementById('duration');
-function syncDuration(){if(document.activeElement!==propertyDuration)propertyDuration.value=durationOriginal.value;}
-propertyDuration.addEventListener('focus',()=>durationOriginal.dispatchEvent(new Event('focus')));
-propertyDuration.addEventListener('change',()=>{durationOriginal.value=propertyDuration.value;durationOriginal.dispatchEvent(new Event('change',{bubbles:true}));syncDuration();});
-propertyDuration.addEventListener('blur',()=>{durationOriginal.dispatchEvent(new Event('blur'));syncDuration();});
-durationOriginal.addEventListener('change',syncDuration);
-document.addEventListener('ta:render',syncDuration);
-syncDuration();
-// Do not interrupt a reversible MUPI preview by changing duration.
+// Do not interrupt a reversible MUPI preview by scrubbing time.
 document.addEventListener('DOMContentLoaded',()=>{
  const editor=aside.querySelector('#mupi-editor');if(!editor)return;
- const sync=()=>{const locked=!editor.hidden;propertyDuration.disabled=locked;timeSlider.disabled=locked;propertyDuration.title=locked?'Aplique ou cancele a edição MUPI primeiro':'';timeSlider.title=propertyDuration.title};
+ const sync=()=>{const locked=!editor.hidden;timeSlider.disabled=locked;timeSlider.title=locked?'Aplique ou cancele a edição MUPI primeiro':''};
  new MutationObserver(sync).observe(editor,{attributes:true,attributeFilter:['hidden']});sync();
 });
 const picker=document.createElement('div');picker.className='ta-property-mobile-picker';picker.setAttribute('role','group');picker.setAttribute('aria-label','Escolher propriedade');
@@ -117,7 +111,7 @@ function showProperties(show){
 // MUPI cancels on outside pointerdown in capture phase. Intercept these two
 // navigation controls first so an in-progress preview isn't discarded silently.
 for(const type of ['pointerdown','mousedown','click','keydown']) document.addEventListener(type,event=>{
- if(!event.target.closest?.('#ta-properties-close,#ta-properties-toggle,#time,.ta-property-duration'))return;
+ if(!event.target.closest?.('#ta-properties-close,#ta-properties-toggle,#time'))return;
  if(type==='keydown' && event.key!=='Enter' && event.key!==' ')return;
  const editor=aside.querySelector('#mupi-editor');
  if(!document.body.classList.contains('ta-properties-open')||!editor||editor.hidden)return;

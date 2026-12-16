@@ -65,6 +65,8 @@ def test_transport_is_adjacent_persistent_and_functional():
                 assert page.locator("#time").count() == 1
                 assert page.locator('.timeline').evaluate("el => el.querySelectorAll('#time').length === 0 && el.querySelectorAll('#play').length === 0")
                 assert page.locator('#time').is_visible()
+                assert page.locator('#clock').is_visible()
+                assert page.locator('#ta-property-duration').count() == 0
                 assert page.locator('#ta-property-time').count() == 0
                 for selector in ("#play", "#add", "#remove", "#ta-undo", "#ta-redo", "#ta-gesture-record"):
                     control = bar.locator(selector)
@@ -102,6 +104,7 @@ def test_transport_is_adjacent_persistent_and_functional():
                 record.click()
                 assert record.get_attribute("aria-pressed") == "false"
                 assert page.locator("#time").is_visible(), "The shared scrubber must remain available in Objects"
+                assert page.locator("#clock").is_visible()
                 assert page.evaluate("""() => {
                     const s=document.querySelector('#stage').getBoundingClientRect();
                     const b=document.querySelector('.ta-transport-bar').getBoundingClientRect();
@@ -121,6 +124,7 @@ def test_transport_is_adjacent_persistent_and_functional():
                         assert bar.locator(selector).is_visible(), selector
                     assert not page.locator(".timeline").is_visible()
                     assert page.locator("#time").is_visible(), "The single shared scrubber must stay visible"
+                    assert page.locator("#clock").is_visible()
                     assert page.locator('#ta-property-time').count() == 0
                     assert page.evaluate("""() => {
                         const s=document.querySelector('#stage').getBoundingClientRect();

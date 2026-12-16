@@ -196,10 +196,6 @@ main>section>.top>#ta-properties-toggle,.ta-property-mobile-bar,.ta-property-mob
  main>section>.top>.ta-icon-action .ta-icon-label{display:none}
  aside.panel .ta-property-mobile-bar{gap:4px;min-width:0}
  aside.panel .ta-property-mobile-bar #ta-properties-close{display:grid;place-items:center;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:4px}
- #ta-property-time-readout{flex:0 0 38px;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums;text-align:center}
- aside.panel #ta-property-time{flex:1 1 0;min-width:45px;width:0;height:40px;margin:0;touch-action:pan-x}
- .ta-property-duration{display:flex;align-items:center;gap:2px;flex:0 0 auto;font-size:11px;color:var(--muted)}
- aside.panel .ta-property-duration input{width:48px;min-height:38px;padding:3px;font-size:12px;text-align:center}
  #ta-property-message:not(:empty){display:block;flex:0 0 auto;line-height:1.2}
 }
 
@@ -229,8 +225,6 @@ main>section>.top>#ta-properties-toggle,.ta-property-mobile-bar,.ta-property-mob
  .ta-track-name{font-size:10.45px}
  aside.panel .ta-property-mobile-bar{min-height:36.1px}
  aside.panel .ta-property-mobile-bar #ta-properties-close{flex-basis:38px;width:38px;min-width:38px;height:38px;min-height:38px}
- aside.panel #ta-property-time{min-height:38px}
- aside.panel .ta-property-duration input{min-height:36.1px}
  aside.panel .ta-property-mobile-picker button{min-height:36.1px;font-size:10.45px;padding:4.75px 8.55px}
  aside.panel .property-control .property-mupi-open{min-height:34.2px}
  aside.panel .property-controls>.property-actions #ta-clear-property{min-height:30.4px}
@@ -528,3 +522,9 @@ body:not(.objects-open):not(.ta-properties-open) main>section>.ta-transport-bar{
 .ta-transport-bar{display:flex;flex-wrap:nowrap;flex:0 0 auto}
 body.objects-open main>section>.ta-timeline-scrubber,body.ta-properties-open main>section>.ta-timeline-scrubber{display:block!important}
 @media(max-width:700px){.ta-timeline-scrubber{height:36px;min-height:36px;margin:1px 0}}
+
+/* The current time and original scrubber share one row across all views. */
+.ta-time-row{display:flex;align-items:center;gap:8px;flex:0 0 36px;min-width:0;height:36px;margin:1px 0}
+.ta-time-row #clock{flex:0 0 auto;min-width:38px;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ta-time-row #time{flex:1 1 auto;width:0;min-width:0;margin:0;height:36px;min-height:36px}
+body.objects-open main>section>.ta-time-row,body.ta-properties-open main>section>.ta-time-row{display:flex!important}

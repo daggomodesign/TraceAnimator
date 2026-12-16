@@ -74,18 +74,19 @@ def test_mobile_time_slider_and_icon_toolbar(width, height):
             assert button.locator('svg').is_visible()
             assert button.bounding_box()['width'] >= 40
         stage_height = page.locator('#stage').bounding_box()['height']
+        duration = page.locator('#duration')
+        duration.fill('5')
+        duration.dispatch_event('change')
         page.locator('#ta-properties-toggle').click()
         slider = page.locator('#time')
-        duration = page.locator('#ta-property-duration')
         assert page.locator('#ta-property-time').count() == 0
-        for element in (slider, duration):
+        assert page.locator('#ta-property-duration').count() == 0
+        for element in (slider, page.locator('#clock')):
             box = element.bounding_box()
             assert box and box['x'] >= 0 and box['x'] + box['width'] <= width
             assert box['y'] >= 0 and box['y'] + box['height'] <= height
         assert page.locator('#stage').bounding_box()['height'] >= 110
         assert page.locator('main > aside').bounding_box()['height'] >= 239
-        duration.fill('5')
-        duration.dispatch_event('change')
         assert page.locator('#duration').input_value() == '5'
         assert slider.get_attribute('max') == '5'
         slider.evaluate("e => {e.value='2';e.dispatchEvent(new Event('input',{bubbles:true}))}")
@@ -96,7 +97,7 @@ def test_mobile_time_slider_and_icon_toolbar(width, height):
         assert page.locator('#duration').input_value() == '5'
         page.locator('#example').click()
         page.locator('#ta-properties-toggle').click()
-        assert duration.input_value() == '4'
+        assert page.locator('#duration').input_value() == '4'
         assert slider.get_attribute('max') == '4'
         assert not errors
         browser.close()
