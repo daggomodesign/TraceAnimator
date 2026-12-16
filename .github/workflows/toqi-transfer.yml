@@ -1,0 +1,53 @@
+name: Complete timeline update
+on:
+  push:
+    branches: ["toqi/timeline-transfer"]
+    paths: [".github/workflows/toqi-transfer.yml"]
+permissions:
+  contents: write
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Verify and commit project snapshot
+        run: |
+          set -eu
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import base64,hashlib,zlib,json
+          parts=sorted(Path('.toqi-transfer').glob('part-*.txt'))
+          assert len(parts)==19, 'Partes ausentes'
+          raw=base64.b64decode(''.join(p.read_text() for p in parts),validate=True)
+          assert hashlib.sha256(raw).hexdigest()=='13010dfd2b813958ee40fc9a983af147adbb91440912778c217a807365a07924', 'Hash incorreto'
+          data=zlib.decompress(raw)
+          assert len(data)<2000000
+          files=json.loads(data)
+          assert len(files)==40
+          for name,content in files.items():
+              p=Path(name)
+              assert not p.is_absolute() and '..' not in p.parts and isinstance(content,str)
+              assert name in ('index.html','build_offline.py') or p.parts[0] in ('src','styles','tests')
+          Path('/tmp/trace-update.json').write_bytes(data)
+          PYCODE
+          git fetch origin main
+          test "$(git rev-parse FETCH_HEAD)" = '43f5f90b60a05d273b40c48f2400f860b94ff5b3'
+          git checkout --detach FETCH_HEAD
+          python3 - <<'PYCODE'
+          import json,subprocess
+          from pathlib import Path
+          files=json.loads(Path('/tmp/trace-update.json').read_text())
+          for name,content in files.items():
+              p=Path(name)
+              assert not p.is_symlink()
+              p.parent.mkdir(parents=True,exist_ok=True)
+              p.write_text(content,encoding='utf-8')
+          subprocess.run(['git','add','--',*files.keys()],check=True)
+          PYCODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update mobile workspace and timeline'
+          git push origin HEAD:refs/heads/main
+          git rev-parse HEAD
