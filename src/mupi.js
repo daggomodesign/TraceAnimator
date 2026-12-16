@@ -22,7 +22,27 @@
       <p id="mupi-preview-note" class="mupi-preview-note"></p>
       <div class="mupi-actions"><button id="mupi-apply" type="button" class="primary" disabled>Aplicar</button><button id="mupi-cancel" type="button">Cancelar</button></div>
     </div>`;
+  const properties = aside.querySelector('.property-controls');
+  const tabs = document.createElement('div');
+  tabs.className = 'mupi-tabs';
+  tabs.setAttribute('role', 'group');
+  tabs.setAttribute('aria-label', 'Escolher painel');
+  tabs.innerHTML = '<button type="button" id="view-properties" aria-pressed="true">Propriedades</button><button type="button" id="view-mupi" aria-pressed="false">MUPI</button>';
+  aside.querySelector('#selection').insertAdjacentElement('afterend', tabs);
+  panel.hidden = true;
   aside.append(panel);
+  const propertiesTab = tabs.querySelector('#view-properties');
+  const mupiTab = tabs.querySelector('#view-mupi');
+  function showPanel(showMupi) {
+    if (!showMupi && active) cancel(false);
+    panel.hidden = !showMupi;
+    properties.hidden = showMupi;
+    propertiesTab.setAttribute('aria-pressed', String(!showMupi));
+    mupiTab.setAttribute('aria-pressed', String(showMupi));
+    if (showMupi) updateIdle();
+  }
+  propertiesTab.addEventListener('click', () => showPanel(false));
+  mupiTab.addEventListener('click', () => showPanel(true));
 
   const enterButton = panel.querySelector('#mupi-enter');
   const editor = panel.querySelector('#mupi-editor');
