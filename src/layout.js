@@ -3,9 +3,17 @@ const main=document.querySelector('main');
 const workspace=main?.querySelector(':scope > section.panel');
 const aside=main?.querySelector(':scope > aside.panel');
 const timeline=workspace?.querySelector('.timeline');
+const stage=workspace?.querySelector('#stage');
+const transport=timeline?.querySelector(':scope > .top');
 const keys=document.getElementById('keys');
-if(!workspace||!aside||!timeline||!keys)return;
+if(!workspace||!aside||!timeline||!stage||!transport||!keys)return;
 timeline.id='timeline';
+// Keep the existing, handler-bound transport row next to the canvas. Moving
+// the node (rather than recreating its buttons) preserves listeners and any
+// controls other scripts add to this same row.
+transport.classList.remove('top');
+transport.classList.add('ta-transport-bar');
+stage.insertAdjacentElement('afterend',transport);
 const controls=document.createElement('nav');
 controls.id='ta-dock-tabs';
 controls.setAttribute('aria-label','Controles do espaço de trabalho');

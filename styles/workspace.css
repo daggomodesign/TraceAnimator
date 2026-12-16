@@ -454,3 +454,56 @@ main>section>.top>#ta-properties-toggle,.ta-property-mobile-bar,.ta-property-mob
     min-height:42px;
   }
 }
+
+
+/* Shared transport row: stays immediately under the canvas in every workspace view. */
+.ta-transport-bar{
+  display:flex;align-items:center;flex-wrap:nowrap;gap:5px;flex:0 0 auto;
+  min-width:0;margin:4px 0 0;padding:0;overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x
+}
+.ta-transport-bar>*{flex:0 0 auto;min-width:90px;min-height:40px;padding:5px 7px;font-size:12px;line-height:1.15;touch-action:manipulation}
+.ta-transport-bar .ta-history-controls{display:flex;flex:0 0 auto;gap:5px;min-width:0;margin:0;padding:0}
+.ta-transport-bar #ta-gesture-controls{display:flex;align-items:center;flex:0 0 auto;gap:4px;min-width:0;min-height:40px;margin:0;padding:0}
+.ta-transport-bar #ta-gesture-controls button{min-height:40px;touch-action:manipulation}
+/* The object browser normally hides the workspace toolbar; this transport row
+   is intentionally exempt so playback and frame editing remain available. */
+body.objects-open main>section>.ta-transport-bar{display:flex!important}
+@media(max-width:700px){
+  .ta-transport-bar{gap:4px;margin-top:3px}
+  .ta-transport-bar>*{min-height:38px}
+  .ta-transport-bar #ta-gesture-controls{min-height:38px}
+  .ta-transport-bar #ta-gesture-controls button{min-height:38px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  body:not(.objects-open) .ta-transport-bar{flex:0 0 auto;min-height:42px;margin:3px 0 0;padding:0;overflow-x:auto}
+  .ta-transport-bar :is(#play,#add,#remove,#ta-undo,#ta-redo,#ta-gesture-record):not([hidden]){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    width:40px;min-width:40px;max-width:40px;height:40px;min-height:40px;
+    flex:0 0 40px;padding:0;font-size:0;line-height:1
+  }
+  .ta-transport-bar :is(#ta-undo,#ta-redo):not([hidden]){width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;flex-basis:36px}
+  .ta-transport-bar :is(#play,#add,#remove,#ta-undo,#ta-redo,#ta-gesture-record)::before{width:19px;height:19px;margin:0}
+  .ta-transport-bar .ta-history-controls{gap:3px}
+  .ta-transport-bar #ta-gesture-controls{flex:0 0 40px;width:40px;min-width:40px;height:40px;min-height:40px;margin:0}
+  .ta-transport-bar #ta-gesture-controls button{width:40px;height:40px;min-height:40px;padding:0!important;border-radius:9px}
+  body.objects-open main>section>.ta-transport-bar{display:flex!important;min-height:40px}
+}
+@media(max-width:340px) and (orientation:portrait){
+  .ta-transport-bar{gap:2px}
+  .ta-transport-bar :is(#play,#add,#remove,#ta-gesture-record):not([hidden]){width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;flex-basis:36px}
+  .ta-transport-bar #ta-gesture-controls{flex-basis:36px;width:36px;min-width:36px;height:36px;min-height:36px}
+  .ta-transport-bar #ta-gesture-controls button{width:36px;height:36px;min-height:36px}
+}
+
+/* Reserve space for the persistent transport row in the canvas-only Objects view. */
+@media(min-width:701px){body.objects-open #stage{height:calc(100dvh - 145px)}}
+@media(max-height:500px) and (orientation:landscape){body.objects-open #stage{height:calc(100dvh - 110px);min-height:30px}}
+
+/* Keep the canvas usable with persistent transport and the property inspector. */
+@media(max-width:700px) and (orientation:portrait){
+  body.ta-properties-open:not(.objects-open) main>aside.panel{
+    flex:0 0 clamp(205px,calc(35dvh - 48px),210px);
+    height:clamp(205px,calc(35dvh - 48px),210px)
+  }
+}

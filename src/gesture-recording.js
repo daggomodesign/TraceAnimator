@@ -6,7 +6,7 @@
  let session=null, pointer=null, interaction=null, rafId=0, previousTouchAction='';
  const host=document.createElement('section'); host.id='ta-gesture-controls';
  host.style.cssText='display:flex;align-items:center;gap:6px;margin:3px 0;min-width:0';
- const button=document.createElement('button');button.type='button';button.id='ta-gesture-record';button.textContent='Gravar';button.setAttribute('aria-pressed','false');button.style.cssText='min-height:32px;padding:4px 9px;font-weight:700;white-space:nowrap';host.append(button);document.querySelector('.timeline .top')?.append(host);
+ const button=document.createElement('button');button.type='button';button.id='ta-gesture-record';button.textContent='Gravar';button.setAttribute('aria-pressed','false');button.style.cssText='min-height:32px;padding:4px 9px;font-weight:700;white-space:nowrap';host.append(button);document.querySelector('.ta-transport-bar')?.append(host);
  const interp=(frames,t)=>{if(t<=frames[0].t)return {...frames[0]};if(t>=frames.at(-1).t)return {...frames.at(-1)};let i=1;while(frames[i].t<t)i++;const a=frames[i-1],b=frames[i],q=(t-a.t)/(b.t-a.t),v={t};props.forEach(p=>v[p]=a[p]+(b[p]-a[p])*q);return v};
  const setButton=active=>{button.textContent=active?'Parar gravação':'Gravar';button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?'Parar gravação':'Gravar');button.title=active?'Parar gravação':'Gravar'};
  setButton(false);
