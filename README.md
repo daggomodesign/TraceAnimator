@@ -43,3 +43,7 @@ Abra **Objetos** para ver o desenho em ordem de trás para frente. Toque num nom
 ### Controles deslizantes (v0.11)
 
 Selecione uma forma ou grupo e arraste os controles de posição, rotação, escala e opacidade para visualizar os ajustes. A alteração só entra na animação ao tocar em **Adicionar quadro**. Para precisão, use **Editar número** junto ao controle. Os controles acompanham a seleção e a linha do tempo; posição e rotação ampliam sua faixa quando necessário.
+
+### Controle fino e pivô (v0.12)
+
+Os sliders usam faixas menores; toque em **Setas** na propriedade para ajustes de 0,1. Valores numéricos continuam opcionais. Selecione uma forma ou grupo e arraste o alvo amarelo no palco para alterar o pivô. As poses dos quadros existentes são compensadas para evitar saltos; entre quadros o movimento pode mudar. Ao ajustar o pivô entre quadros, um quadro é inserido no tempo atual para manter a pose. Guarde uma cópia do projeto antes de experimentar.
