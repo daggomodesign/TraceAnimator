@@ -5,13 +5,14 @@ import re
 ROOT = Path(__file__).resolve().parent
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-styles = ("editor", "mouse-touch", "palco", "portrait", "objects")
+styles = ("editor", "mouse-touch", "palco", "portrait", "objects", "compact-mobile")
 scripts = tuple(f"editor-{number:02d}" for number in range(1, 6)) + ("personagem", "editor-06", "sliders") + (
     "mouse-touch",
     "palco",
     "layout",
     "objects-model",
     "objects-ui",
+    "gesture-recording",
 )
 
 
