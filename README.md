@@ -24,14 +24,20 @@ Com Python 3, execute `python3 build_offline.py`. O arquivo gerado é `dist/Trac
 - `src/editor-01.js` a `src/editor-06.js`: lógica do editor, animação, quadros e projetos; carregados nessa ordem.
 - `src/mouse-touch.js`: ponteiro virtual e botões.
 - `src/palco.js`: movimentação e centralização da visualização.
+- `src/layout.js` e `src/multitrack.js`: organização do espaço de trabalho e faixas da linha do tempo.
+- `src/objects-model.js` e `src/objects-ui.js`: organização e interface do painel Objetos.
+- `src/sliders.js`, `src/pivot-loupe.js` e `src/gesture-recording.js`: controles de propriedades, pivô e gravação de gestos.
 - `styles/`: estilos separados por componente.
-- `tests/`: testes opcionais com Python, Playwright e Chromium.
+- `build_offline.py`: montagem do HTML único.
+- `tests/`: testes opcionais, incluindo testes de interface com Playwright e Chromium.
 
-Para rodar os testes, instale Playwright e disponibilize Chromium; depois execute `python3 tests/test_project.py` e `python3 tests/test_pan.py`.
+Para os testes, instale Python, pytest e Playwright e disponibilize Chromium. Execute a suíte com `python3 -m pytest -q` ou selecione um arquivo, por exemplo `python3 -m pytest -q tests/test_project.py`. A disponibilidade do navegador pode variar conforme o sistema.
 
 ## Limitações
 
-É um protótipo, ainda sem ferramenta caneta. Alguns SVGs complexos podem ser alterados na importação. Trabalhe com cópias dos desenhos e guarde também o arquivo de projeto `.traceanimator`; exportar SVG não substitui salvar o projeto.
+É um protótipo, ainda sem ferramenta caneta. Alguns SVGs complexos podem ser alterados na importação; scripts e referências externas são removidos. Trabalhe com cópias dos desenhos e guarde também o arquivo de projeto `.traceanimator`; exportar SVG não substitui salvar o projeto. Sem gravação, adicione um quadro para registrar os ajustes antes de salvar.
+
+A v0.18.1 apresenta problemas conhecidos no espaço de trabalho móvel: a posição dos controles e o aproveitamento de espaço ainda precisam de correção. Não há uma correção publicada neste README.
 
 
 ### Painel Objetos (v0.9)
