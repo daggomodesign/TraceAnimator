@@ -20,11 +20,16 @@ with sync_playwright() as p:
     expect(info).to_be_visible()
     assert page.locator('#ta-tracks').bounding_box()['y'] < info.bounding_box()['y']
     assert page.locator('#ta-segment-tab').get_attribute('aria-selected') == 'true'
-    page.get_by_role('tab', name='Quadros', exact=True).click()
+    for selector in ['.timeline .timehead', '.timeline .keynav', '.ta-time-row', '.ta-transport-bar']:
+        expect(page.locator(selector)).to_be_hidden()
+    page.get_by_role('tab', name='Linha do tempo', exact=True).click()
     expect(info).to_be_hidden()
     page.get_by_role('tab', name='Propriedades neste trecho').click()
     expect(info).to_be_visible()
     expect(page.locator('#ta-segment-status')).to_contain_text('Selecione um objeto')
+    page.get_by_role('tab', name='Linha do tempo', exact=True).click()
+    expect(page.locator('.timehead')).to_be_visible()
+    expect(page.locator('.ta-transport-bar')).to_be_visible()
     assert page.locator('#ta-segment-info').get_attribute('aria-labelledby') == 'ta-segment-tab'
     assert page.locator('#ta-segment-status').get_attribute('aria-live') == 'polite'
 

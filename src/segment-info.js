@@ -5,12 +5,12 @@
  if(!panel||!tracks)return;
  // The object lanes stay visible above both tabs, so a key remains selectable.
  const tabs=document.createElement('div');tabs.className='ta-segment-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Visualização da linha do tempo');
- tabs.innerHTML='<button type="button" id="ta-frames-tab" role="tab" aria-selected="true" aria-controls="ta-frames-panel">Quadros</button><button type="button" id="ta-segment-tab" role="tab" aria-selected="false" aria-controls="ta-segment-info">Propriedades neste trecho</button>';
+ tabs.innerHTML='<button type="button" id="ta-frames-tab" role="tab" aria-selected="true" aria-controls="ta-frames-panel">Linha do tempo</button><button type="button" id="ta-segment-tab" role="tab" aria-selected="false" aria-controls="ta-segment-info">Propriedades neste trecho</button>';
  const framesPanel=document.createElement('div');framesPanel.id='ta-frames-panel';framesPanel.setAttribute('role','tabpanel');framesPanel.setAttribute('aria-labelledby','ta-frames-tab');
- tracks.insertAdjacentElement('afterend',tabs);tabs.insertAdjacentElement('afterend',framesPanel);framesPanel.insertAdjacentElement('afterend',panel);
+ tracks.parentElement.prepend(tabs);tracks.insertAdjacentElement('afterend',framesPanel);framesPanel.insertAdjacentElement('afterend',panel);
  panel.setAttribute('aria-labelledby','ta-segment-tab');
  const frameTab=tabs.querySelector('#ta-frames-tab'),segmentTab=tabs.querySelector('#ta-segment-tab');
- function chooseTab(showSegment){panel.hidden=!showSegment;framesPanel.hidden=showSegment;frameTab.setAttribute('aria-selected',String(!showSegment));segmentTab.setAttribute('aria-selected',String(showSegment));frameTab.tabIndex=showSegment?-1:0;segmentTab.tabIndex=showSegment?0:-1}
+ function chooseTab(showSegment){document.body.classList.toggle('ta-segment-open',showSegment);panel.hidden=!showSegment;framesPanel.hidden=showSegment;frameTab.setAttribute('aria-selected',String(!showSegment));segmentTab.setAttribute('aria-selected',String(showSegment));frameTab.tabIndex=showSegment?-1:0;segmentTab.tabIndex=showSegment?0:-1}
  frameTab.addEventListener('click',()=>chooseTab(false));segmentTab.addEventListener('click',()=>chooseTab(true));
  tabs.addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;event.preventDefault();const next=document.activeElement===frameTab?segmentTab:frameTab;next.click();next.focus()});
  chooseTab(false);
