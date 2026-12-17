@@ -1,0 +1,7 @@
+# Gravidade + deformação por eixo (experimental local)
+
+The integrated prototype previews one explicitly selected SVG object falling under gravity and colliding with one static, horizontal floor. No project frames change until **Apply to keyframes**; preview is transient. Applying is undoable/redoable and rejects a stale preview if the track changed. Existing key times, X/rotation/uniform scale/opacity, axis deformation, and easing are retained; legacy projects without axis fields continue to mean 100% × 100%.
+
+Collision is intentionally narrow: one selected object against a floor only. There are no object/object, wall, ramp, or moving-surface collisions. The object is approximated by a fixed vertical radius measured from its SVG bounds; detailed contours and rotation do not affect contact. The mass slider represents kg internally and supports mg/g/kg display; mass changes estimated impact energy and squash response, not gravitational acceleration. Material presets change restitution and squash response. Impact deformation is multiplied into the independent X/Y axes and remains subject to the editor's 10–300% per-axis limit.
+
+Controls are in the properties inspector, inside a collapsed **Gravidade e impacto** disclosure to avoid covering the mobile transform controls. Local offline build only; editor remains labelled v0.18.11, with this addition marked experimental rather than a released version.

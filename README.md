@@ -65,3 +65,10 @@ Os botões de ajuste por setas foram removidos. Permanecem os sliders de passo f
 ### v0.18.1
 
 Mais espaço para a linha do tempo e as propriedades; a barra de controles foi posicionada abaixo do canvas para liberar espaço à linha do tempo.
+
+
+### Candidata local: deformação independente por eixo
+
+Esta cópia experimental acrescenta controles de **Deformação horizontal/vertical (%)**. Eles são multiplicadores da escala uniforme existente: 100% mantém o comportamento anterior; por exemplo, Escala 100%, horizontal 130% e vertical 75% geram `scale(1.3 0.75)`. Use os controles em um quadro-chave e toque em **Adicionar quadro**. A interpolação/reprodução anima ambos os eixos e a exportação cria `animateTransform` de escala com dois valores.
+
+Compatibilidade: os projetos antigos continuam no formato `traceanimator` versão 1 e, quando `scaleX`/`scaleY` não existem, ambos são tratados como 100%; salvar novamente os completa. A faixa segura atual é 10–300% por eixo, com edição numérica opcional. O recurso foi desenvolvido apenas nesta cópia de integração; não constitui publicação nem alteração da árvore principal. Consulte `docs/axis-deformation-integration.md` para testes, limites e roteiro de integração.
