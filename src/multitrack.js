@@ -8,6 +8,23 @@ container.innerHTML='<div class="ta-tracks-heading"><span>Objeto</span><span>Qua
 timeline.append(container);
 const rows=container.querySelector('.ta-track-rows');
 let fingerprint='';
+let visibleIndex=0;
+const nav=document.createElement('span');nav.className='ta-track-navigation';nav.setAttribute('role','group');nav.setAttribute('aria-label','Navegar entre faixas de objetos');
+nav.innerHTML='<button type="button" aria-label="Faixa anterior" title="Faixa anterior">▲</button><output aria-live="polite"></output><button type="button" aria-label="Próxima faixa" title="Próxima faixa">▼</button>';
+container.querySelector('.ta-tracks-heading').append(nav);
+const [previous,next]=nav.querySelectorAll('button'),counter=nav.querySelector('output');
+function updateTrackWindow(followSelection=false){
+ const all=[...rows.querySelectorAll('.ta-track-row')];
+ if(followSelection){const selectedIndex=all.findIndex(row=>row.classList.contains('is-selected'));if(selectedIndex>=0)visibleIndex=selectedIndex}
+ visibleIndex=Math.min(Math.max(visibleIndex,0),Math.max(0,all.length-1));
+ all.forEach((row,i)=>row.classList.toggle('is-ta-track-visible',i===visibleIndex));
+ previous.disabled=visibleIndex===0;next.disabled=!all.length||visibleIndex>=all.length-1;
+ counter.textContent=all.length?`${visibleIndex+1}/${all.length}`:'0/0';
+}
+previous.addEventListener('click',()=>{visibleIndex--;updateTrackWindow()});
+next.addEventListener('click',()=>{visibleIndex++;updateTrackWindow()});
+document.addEventListener('ta:segment-view',event=>{if(event.detail?.open)updateTrackWindow(true)});
+
 function label(track,index){return track.element.getAttribute('data-ta-name')||track.element.getAttribute('id')||`${track.element.localName} ${index+1}`}
 function redraw(){
  const list=[...tracks.values()].filter(t=>t.element?.isConnected);
@@ -25,11 +42,11 @@ function redraw(){
   const cursor=document.createElement('span');cursor.className='ta-track-cursor';cursor.setAttribute('aria-hidden','true');lane.append(cursor);
   row.append(object,lane);fragment.append(row);
  });
- rows.replaceChildren(fragment);updateCursor();
+ rows.replaceChildren(fragment);updateTrackWindow();updateCursor();
 }
 function updateCursor(){const pos=Math.max(0,Math.min(1,Number(time.value)/(Number(duration.value)||1)))*100;container.querySelectorAll('.ta-track-cursor').forEach(el=>el.style.left=pos+'%')}
 document.addEventListener('ta:render',()=>{redraw();updateCursor()});
-document.addEventListener('ta:selection',redraw);
+document.addEventListener('ta:selection',()=>{redraw();updateTrackWindow(true)});
 new MutationObserver(()=>redraw()).observe(document.getElementById('keys'),{childList:true,subtree:true,characterData:true});
 redraw();
 })();
