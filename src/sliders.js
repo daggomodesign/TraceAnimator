@@ -7,6 +7,8 @@ const sliderProfiles = {
   y: { min: -100, max: 100, step: 0.1 },
   rotation: { min: -180, max: 180, step: 0.1 },
   scale: { min: 1, max: 300, step: 0.1 },
+  scaleX: { min: 10, max: 300, step: 0.1 },
+  scaleY: { min: 10, max: 300, step: 0.1 },
   opacity: { min: 0, max: 100, step: 0.1 }
 };
 const sliderFormat = value => {
@@ -97,7 +99,7 @@ const syncPropertySliders = (expandForEditedValue = true) => {
   for (const control of propertySliders) {
     const value = Number(control.field.value);
     if (!Number.isFinite(value)) continue;
-    if (expandForEditedValue && control.prop !== 'scale' && control.prop !== 'opacity') {
+    if (expandForEditedValue && !['scale','scaleX','scaleY','opacity'].includes(control.prop)) {
       const min = Number(control.range.min), max = Number(control.range.max);
       if (value < min || value > max) {
         const span = Math.max(max - min, Math.abs(value) * 0.5, 100);

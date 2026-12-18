@@ -10,6 +10,8 @@
     y: { label: 'Y', unit: 'unidades SVG', deltaUnit: 'unidades SVG' },
     rotation: { label: 'Rotação', unit: '°', deltaUnit: '°' },
     scale: { label: 'Escala', unit: 'pontos de escala (%)', deltaUnit: 'pontos de escala (%)', min: 1, max: 1000 },
+    scaleX: { label: 'Deformação horizontal', unit: '%', deltaUnit: 'pontos percentuais', min: 10, max: 300 },
+    scaleY: { label: 'Deformação vertical', unit: '%', deltaUnit: 'pontos percentuais', min: 10, max: 300 },
     opacity: { label: 'Opacidade', unit: '%', deltaUnit: 'pontos percentuais', min: 0, max: 100 }
   };
   const props = Object.keys(specs);
@@ -86,21 +88,22 @@
   const fmt = value => (Object.is(Number(value), -0) ? 0 : Number(value)).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
   const isPanelTarget = target => !!target?.closest?.('#mupi-panel');
   const frameValue = (track, prop) => at(track, Number(time.value))[prop];
-  const framesValid = track => !!track && Array.isArray(track.frames) && track.frames.length > 0 && track.frames.every(frame => frame && props.every(key => Number.isFinite(frame[key])));
+  const framesValid = track => !!track && Array.isArray(track.frames) && track.frames.length > 0 && track.frames.every(frame => frame && props.every(key => Number.isFinite(normalizeFrame(frame)[key])));
   const boundsFor = (track, prop) => {
     const spec = specs[prop];
     if (spec.min === undefined) return { min: -Number.MAX_VALUE, max: Number.MAX_VALUE };
     let min = -Infinity, max = Infinity;
     for (const frame of track.frames) {
-      min = Math.max(min, spec.min - frame[prop]);
-      max = Math.min(max, spec.max - frame[prop]);
+      const value = normalizeFrame(frame)[prop];
+      min = Math.max(min, spec.min - value);
+      max = Math.min(max, spec.max - value);
     }
     return { min, max };
   };
   const analyzed = (track, prop) => {
     let constant = 0, dynamic = 0;
     for (let i = 1; i < track.frames.length; i++) {
-      if (track.frames[i][prop] === track.frames[i - 1][prop]) constant++;
+      if (normalizeFrame(track.frames[i])[prop] === normalizeFrame(track.frames[i - 1])[prop]) constant++;
       else dynamic++;
     }
     const animated = dynamic > 0;
@@ -145,7 +148,7 @@
     if (!Number.isFinite(value) || !track || !prop || !framesValid(track)) return false;
     const bounds = boundsFor(track, prop);
     if (value < bounds.min || value > bounds.max) return false;
-    return track.frames.every(frame => Number.isFinite(frame[prop] + value));
+    return track.frames.every(frame => Number.isFinite(normalizeFrame(frame)[prop] + value));
   }
 
   function drawPreview() {
@@ -166,7 +169,7 @@
     }
     apply(track, { ...pose, [prop]: previewValue });
     pivotAPI.render();
-    const base = track.frames[0][prop];
+    const base = normalizeFrame(track.frames[0])[prop];
     baseOutput.textContent = `${fmt(pose[prop])} ${specs[prop].unit}`;
     proposedOutput.textContent = `${fmt(previewValue)} ${specs[prop].unit}`;
     deltaOutput.textContent = `${fmt(delta)} ${specs[prop].deltaUnit}`;
@@ -293,7 +296,7 @@
     if (!active || !selected || selected !== active.track || invalidDelta || delta === 0 || !validDelta(delta, active.track, active.prop)) return;
     const { track, prop } = active;
     const amount = delta;
-    const staged = track.frames.map(frame => ({ ...frame, [prop]: frame[prop] + amount }));
+    const staged = track.frames.map(frame => { const normalized = normalizeFrame(frame); return { ...normalized, [prop]: normalized[prop] + amount }; });
     if (!staged.every(frame => Number.isFinite(frame[prop]) && (specs[prop].min === undefined || (frame[prop] >= specs[prop].min && frame[prop] <= specs[prop].max)))) {
       invalidDelta = true;
       applyButton.disabled = true;
