@@ -1,0 +1,8 @@
+/* Correções do HTML de UI, limitadas à barra principal para não alterar a timeline. */
+main>section>.top{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important;touch-action:auto!important}
+main>section>.top>*{height:44px!important;min-height:44px!important}
+main>section>.top>.ta-icon-action svg{width:22px!important;height:22px!important}
+#ta-properties-toggle[aria-expanded="true"],#ta-properties-toggle[aria-expanded="true"]:hover,#gravity-open[aria-expanded="true"]{background:#40305e!important;color:#fff!important;border-color:var(--accent)!important}
+main>section>.top>.ta-icon-action[aria-expanded="true"]::before{display:none!important}
+#ta-deselect-object{position:static!important;align-self:auto!important}
+.property-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
