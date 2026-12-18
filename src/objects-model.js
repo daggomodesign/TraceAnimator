@@ -9,7 +9,7 @@ const objectModel=(()=>{
  function refTo(el){const id=el.getAttribute('id');if(!id)return false;return [...svg.querySelectorAll('*')].some(n=>[...n.attributes].some(a=>{const v=a.value;return ((a.localName==='href')&&v==='#'+id)||v.includes('url(#'+id+')')||v.includes('url("#'+id+'")')||v.includes("url('#"+id+"')")}))}
  function plainGroup(el){return isGroup(el)&&[...el.attributes].every(a=>['id','data-name','data-ta-name','data-ta-group'].includes(a.name)||(a.name==='class'&&a.value.trim()==='selected'))&&!refTo(el)}
  // Uma trilha de identidade pode ser removida sem alterar a imagem.
- const stationary=el=>!tracks.has(el)||tracks.get(el).frames.every(f=>f.x===0&&f.y===0&&f.rotation===0&&f.scale===100&&f.opacity===100);
+ const stationary=el=>!tracks.has(el)||tracks.get(el).frames.every(f=>f.x===0&&f.y===0&&f.rotation===0&&f.scale===100&&(f.scaleX??100)===100&&(f.scaleY??100)===100&&f.opacity===100);
  const animatedWarning='Esta operação está bloqueada porque o grupo tem animação. Preserve a trilha para não alterar o movimento.';
  const unsafe='Esta operação está bloqueada para preservar estilos, efeitos ou referências do SVG.';
  function group(nodes){

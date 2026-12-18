@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  new MutationObserver(sync).observe(editor,{attributes:true,attributeFilter:['hidden']});sync();
 });
 const picker=document.createElement('div');picker.className='ta-property-mobile-picker';picker.setAttribute('role','group');picker.setAttribute('aria-label','Escolher propriedade');
-const labels={x:'X',y:'Y',rotation:'Rotação',scale:'Escala',opacity:'Opacidade'};
+const labels={x:'X',y:'Y',rotation:'Rotação',scale:'Escala',scaleX:'Deformar X',scaleY:'Deformar Y',opacity:'Opacidade'};
 for(const [prop,label] of Object.entries(labels)){
  const button=document.createElement('button');button.type='button';button.dataset.mobileProp=prop;button.textContent=label;button.setAttribute('aria-pressed','false');
  button.addEventListener('click',()=>aside.querySelector(`[data-select-property="${prop}"]`)?.click());picker.append(button);
@@ -132,6 +132,7 @@ for(const [selector,label] of [['#play','Reproduzir animação'],['#add','Adicio
 // Compact icons on touch screens, with full labels kept for accessibility.
 const toolbarIcons=[
  ['#objects-open','Objetos','M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5'],
+ ['#gravity-open','Física','M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm0 10v8m-4-4 4 4 4-4'],
  ['#ta-properties-toggle','Propriedades','M4 6h10m4 0h2M4 12h2m4 0h10M4 18h10m4 0h2M14 4v4M6 10v4m8 2v4'],
  ['#file','Abrir SVG','M12 3v11m-4-4 4 4 4-4M4 16v4h16v-4'],
  ['#project-file','Abrir projeto','M3 6h7l2 2h9v11H3V6Z'],
